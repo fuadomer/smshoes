@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────
+   SM SHOES Design System — Brand Tokens
+   ───────────────────────────────────────────── */
+
+:root {
+  /* Brand Obsidian Black */
+  --obsidian: #0a0a0c;
+  --obsidian-soft: #141418;
+
+  /* Luxury Gold */
+  --gold: #d4af37;
+  --gold-hover: #b89328;
+  --gold-light: #f5e6b3;
+
+  /* Glamour Rose Pink */
+  --rose: #e56b91;
+  --rose-soft: #fdf2f5;
+
+  /* Surfaces */
+  --pearl: #faf9f6;
+  --slate: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+
+  /* Semantic aliases */
+  --background: var(--pearl);
+  --foreground: var(--obsidian);
+}
+
+@theme inline {
+  --color-obsidian: var(--obsidian);
+  --color-obsidian-soft: var(--obsidian-soft);
+
+  --color-gold: var(--gold);
+  --color-gold-hover: var(--gold-hover);
+  --color-gold-light: var(--gold-light);
+
+  --color-rose: var(--rose);
+  --color-rose-soft: var(--rose-soft);
+
+  --color-pearl: var(--pearl);
+  --color-slate: var(--slate);
+  --color-card: var(--card);
+  --color-border: var(--border);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --font-sans: var(--font-plus-jakarta);
+  --font-display: var(--font-cormorant);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+}
+
+/* Display headings use Cormorant Garamond */
+.font-display {
+  font-family: var(--font-cormorant), Georgia, "Times New Roman", serif;
+}
