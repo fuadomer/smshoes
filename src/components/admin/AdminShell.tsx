@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import type { Order } from "@/types";
 import {
   Bell,
+  ChevronDown,
   ExternalLink,
   FolderTree,
   LayoutDashboard,
@@ -19,7 +20,7 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   createContext,
   useContext,
@@ -68,12 +69,12 @@ function LogoMark() {
   }
 
   return (
-    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-[#D4AF37] bg-white p-1.5 shadow-sm">
+    <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#D4AF37] bg-gradient-to-br from-[#181820] via-[#0A0A0C] to-[#141418] p-1.5 shadow-lg shadow-[#D4AF37]/30 before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.25)_0%,transparent_70%)]">
       <img
         src="/smshoes.png"
         alt="SM SHOES"
         onError={() => setFailed(true)}
-        className="h-full w-full object-contain brightness-110 contrast-105"
+        className="relative z-10 h-full w-full object-contain"
       />
     </div>
   );
@@ -81,10 +82,12 @@ function LogoMark() {
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [orders, setOrders] = useState<Order[]>([]);
   const [notesOpen, setNotesOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [query, setQuery] = useState("");
   const searchContextValue = useMemo(() => ({ query, setQuery }), [query]);
 
@@ -107,7 +110,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     setOpen(false);
     setNotesOpen(false);
+    setProfileOpen(false);
   }, [pathname]);
+
+  async function handleSignOut() {
+    setProfileOpen(false);
+    await logout();
+    router.replace("/admin/login");
+  }
 
   const sidebar = (
     <div className="flex h-full flex-col bg-white">
@@ -281,18 +291,89 @@ export function AdminShell({ children }: { children: ReactNode }) {
               ) : null}
             </div>
 
-            <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pr-3 pl-1">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#0A0A0C] font-display text-sm text-[#D4AF37]">
-                SM
-              </span>
-              <span className="hidden text-left sm:block">
-                <span className="block max-w-[180px] truncate text-xs font-semibold">
-                  {user?.email}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setNotesOpen(false);
+                  setProfileOpen((value) => !value);
+                }}
+                aria-expanded={profileOpen}
+                aria-label="Account menu"
+                className="flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pr-3 pl-1 transition-colors hover:border-[#D4AF37]/60"
+              >
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-[#0A0A0C] font-display text-sm text-[#D4AF37]">
+                  SM
                 </span>
-                <span className="block text-[11px] text-slate-500">
-                  Store Manager
+                <span className="hidden text-left sm:block">
+                  <span className="block max-w-[180px] truncate text-xs font-semibold text-[#0A0A0C]">
+                    {user?.email || "smshoes506@gmail.com"}
+                  </span>
+                  <span className="block text-[11px] text-slate-500">
+                    Store Manager
+                  </span>
                 </span>
-              </span>
+                <ChevronDown
+                  size={14}
+                  className={cn(
+                    "hidden text-slate-400 transition-transform sm:block",
+                    profileOpen && "rotate-180"
+                  )}
+                />
+              </button>
+
+              {profileOpen ? (
+                <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-[#D4AF37]/30 bg-white p-2 shadow-xl">
+                  <div className="border-b border-slate-100 px-3 py-2.5">
+                    <p className="truncate text-xs font-semibold text-[#0A0A0C]">
+                      {user?.email || "smshoes506@gmail.com"}
+                    </p>
+                    <span className="mt-1 inline-block rounded-full bg-[#D4AF37]/15 px-2 py-0.5 text-[10px] font-semibold text-[#0A0A0C]">
+                      Store Manager
+                    </span>
+                  </div>
+
+                  <div className="py-1">
+                    <Link
+                      href="/admin/store-settings"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-[#0A0A0C]"
+                    >
+                      <SlidersHorizontal size={14} className="text-[#D4AF37]" />
+                      Store Settings
+                    </Link>
+                    <Link
+                      href="/admin/settings"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-[#0A0A0C]"
+                    >
+                      <Settings size={14} className="text-[#D4AF37]" />
+                      Storefront CMS
+                    </Link>
+                    <a
+                      href="/"
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => setProfileOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-[#0A0A0C]"
+                    >
+                      <ExternalLink size={14} className="text-[#D4AF37]" />
+                      View Live Store
+                    </a>
+                  </div>
+
+                  <div className="border-t border-slate-100 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => void handleSignOut()}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50"
+                    >
+                      <LogOut size={14} />
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              ) : null}
             </div>
           </div>
         </header>

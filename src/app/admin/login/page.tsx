@@ -48,12 +48,12 @@ function BrandMark() {
     );
   }
   return (
-    <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-3xl border-2 border-[#D4AF37] bg-white/95 p-3 shadow-xl shadow-[#D4AF37]/40">
+    <div className="relative mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#D4AF37] bg-gradient-to-br from-[#181820] via-[#0A0A0C] to-[#141418] p-2 shadow-lg shadow-[#D4AF37]/30 before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.25)_0%,transparent_70%)]">
       <img
         src="/smshoes.png"
         alt="SM SHOES"
         onError={() => setFailed(true)}
-        className="h-full w-full object-contain brightness-110 contrast-105"
+        className="relative z-10 h-full w-full object-contain"
       />
     </div>
   );
