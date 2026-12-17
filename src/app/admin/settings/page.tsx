@@ -93,6 +93,18 @@ const THEME_PRESETS: {
       textColor: "#FAF9F6",
     },
   },
+  {
+    id: "glass",
+    name: "Royal Glassmorphism",
+    subtitle: "Smoked frosted glass, deep refraction & liquid gold radiance",
+    theme: {
+      preset: "glass",
+      heroBg: "#0B0E14",
+      primaryColor: "#D4AF37",
+      accentColor: "#F472B6",
+      textColor: "#FFFFFF",
+    },
+  },
 ];
 
 function ImageUploadField({
@@ -1029,9 +1041,11 @@ export default function AdminSettingsPage() {
                 </p>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                 {THEME_PRESETS.map((preset) => {
                   const selected = theme.preset === preset.id;
+                  const dotOne =
+                    preset.id === "glass" ? "#E0E7FF" : preset.theme.heroBg;
                   return (
                     <button
                       key={preset.id}
@@ -1051,7 +1065,7 @@ export default function AdminSettingsPage() {
                       <div className="flex items-center gap-2">
                         <span
                           className="h-5 w-5 rounded-full border border-black/15"
-                          style={{ backgroundColor: preset.theme.heroBg }}
+                          style={{ backgroundColor: dotOne }}
                         />
                         <span
                           className="h-5 w-5 rounded-full border border-black/15"

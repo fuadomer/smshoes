@@ -329,12 +329,14 @@ function ProductCard({
   currency,
   primaryColor,
   accentColor,
+  isGlass,
 }: {
   product: Product;
   whatsappNumber: string;
   currency: string;
   primaryColor: string;
   accentColor: string;
+  isGlass?: boolean;
 }) {
   const { addToCart } = useCart();
   const sizes =
@@ -366,7 +368,13 @@ function ProductCard({
   }
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-3xl border border-[#0A0A0C]/10 bg-white shadow-xs transform transition-all duration-700 ease-out hover:-translate-y-2 hover:border-[#D4AF37]/60 hover:shadow-2xl hover:shadow-[#D4AF37]/20">
+    <article
+      className={`group flex flex-col overflow-hidden rounded-3xl border border-[#0A0A0C]/10 bg-white shadow-xs transform transition-all duration-700 ease-out hover:-translate-y-2 hover:border-[#D4AF37]/60 hover:shadow-2xl hover:shadow-[#D4AF37]/20 ${
+        isGlass
+          ? "backdrop-blur-md hover:bg-white/90 hover:border-white/70 hover:shadow-[0_20px_50px_rgba(212,175,55,0.28)]"
+          : ""
+      }`}
+    >
       {/* Image */}
       <div className="relative aspect-[4/4.3] overflow-hidden bg-[#FAF9F6]">
         <img
@@ -628,6 +636,9 @@ export default function HomePage() {
   }, [products, searchQuery, activeCategory]);
 
   const currency = settings.currency || "ETB";
+  const isGlass =
+    settings.theme?.preset === "glass" ||
+    settings.theme?.preset === "glassmorphism";
   const heroBg = settings.theme?.heroBg || "#0A0A0C";
   const primaryColor = settings.theme?.primaryColor || "#D4AF37";
   const accentColor = settings.theme?.accentColor || "#E56B91";
@@ -665,10 +676,29 @@ export default function HomePage() {
           style={{ backgroundColor: heroBg, color: textColor }}
           className="relative overflow-hidden"
         >
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(212,175,55,0.18),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(229,107,145,0.12),transparent_45%)]" />
+          {isGlass ? (
+            <>
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#D4AF37]/25 blur-3xl"
+              />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-[#F472B6]/20 blur-3xl"
+              />
+            </>
+          ) : (
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(212,175,55,0.18),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(229,107,145,0.12),transparent_45%)]" />
+          )}
 
           <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-12 lg:px-8">
-            <div className="space-y-6 lg:col-span-6">
+            <div
+              className={`space-y-6 lg:col-span-6 ${
+                isGlass
+                  ? "relative overflow-hidden rounded-3xl border border-white/20 bg-white/[0.05] p-6 shadow-2xl shadow-black/50 backdrop-blur-2xl before:pointer-events-none before:absolute before:inset-0 before:bg-gradient-to-b before:from-white/10 before:to-transparent sm:p-8"
+                  : ""
+              }`}
+            >
               <div
                 style={{
                   borderColor: `${primaryColor}66`,
@@ -695,8 +725,12 @@ export default function HomePage() {
                 <a
                   href="#collection"
                   onClick={() => setActiveCategory("all")}
-                  style={{ backgroundColor: primaryColor }}
-                  className="inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-[#0A0A0C] shadow-lg transition-transform hover:scale-[1.02]"
+                  style={isGlass ? undefined : { backgroundColor: primaryColor }}
+                  className={
+                    isGlass
+                      ? "inline-flex items-center gap-2 rounded-full border border-white/30 bg-gradient-to-r from-[#D4AF37]/90 to-[#E56B91]/90 px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-white shadow-xl backdrop-blur-md transition-all hover:scale-105"
+                      : "inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-[#0A0A0C] shadow-lg transition-transform hover:scale-[1.02]"
+                  }
                 >
                   {settings.hero?.primaryCtaText ||
                     settings.hero?.primaryCta ||
@@ -707,7 +741,13 @@ export default function HomePage() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative mx-auto max-w-lg overflow-hidden rounded-[2rem] border border-[#D4AF37]/40 bg-[#141418] p-2.5 shadow-2xl">
+              <div
+                className={
+                  isGlass
+                    ? "relative mx-auto max-w-lg overflow-hidden rounded-[2rem] border border-white/20 bg-white/[0.05] p-2.5 shadow-2xl shadow-black/50 backdrop-blur-2xl before:pointer-events-none before:absolute before:inset-0 before:bg-gradient-to-b before:from-white/10 before:to-transparent"
+                    : "relative mx-auto max-w-lg overflow-hidden rounded-[2rem] border border-[#D4AF37]/40 bg-[#141418] p-2.5 shadow-2xl"
+                }
+              >
                 <div className="aspect-[4/4.2] overflow-hidden rounded-[1.5rem]">
                   <img
                     src={settings.hero?.imageUrl || HERO_IMAGE}
@@ -848,6 +888,7 @@ export default function HomePage() {
                   currency={currency}
                   primaryColor={primaryColor}
                   accentColor={accentColor}
+                  isGlass={isGlass}
                 />
               ))}
             </div>

@@ -82,8 +82,17 @@ export interface SeoSettings {
   description: string;
 }
 
+export type ThemePreset =
+  | "royal-obsidian"
+  | "champagne-ivory"
+  | "blush-rose"
+  | "midnight-navy"
+  | "glass"
+  | "glassmorphism"
+  | "custom";
+
 export interface ThemeSettings {
-  preset: string;
+  preset: ThemePreset | string;
   heroBg: string;
   primaryColor: string;
   accentColor: string;
