@@ -68,12 +68,12 @@ function LogoMark() {
   }
 
   return (
-    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#D4AF37]/60 bg-[#0A0A0C] p-1.5 shadow-lg shadow-[#D4AF37]/10">
+    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-[#D4AF37] bg-white p-1.5 shadow-sm">
       <img
         src="/smshoes.png"
         alt="SM SHOES"
         onError={() => setFailed(true)}
-        className="h-full w-full object-contain opacity-100"
+        className="h-full w-full object-contain brightness-110 contrast-105"
       />
     </div>
   );
