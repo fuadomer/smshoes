@@ -48,12 +48,16 @@ function BrandMark() {
     );
   }
   return (
-    <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-[#D4AF37]/70 bg-white/5 p-2 shadow-lg">
+    <div className="relative mx-auto flex h-24 w-24 items-center justify-center rounded-full border-2 border-[#D4AF37]/75 bg-[#0A0A0C]/90 p-3 shadow-[0_0_32px_rgba(212,175,55,0.35)] backdrop-blur-md">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -inset-1 rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.22),transparent_70%)]"
+      />
       <img
         src="/smshoes.png"
         alt="SM SHOES"
         onError={() => setFailed(true)}
-        className="h-full w-full object-contain opacity-100"
+        className="relative h-full w-full object-contain opacity-100"
       />
     </div>
   );
@@ -93,9 +97,10 @@ export default function AdminLoginPage() {
           // Ignore persistence errors so Master Admin fallback can still proceed
         }
       }
-      if (remember) window.localStorage.setItem(REMEMBER_KEY, email.trim());
+      const normalizedEmail = email.trim().toLowerCase();
+      if (remember) window.localStorage.setItem(REMEMBER_KEY, normalizedEmail);
       else window.localStorage.removeItem(REMEMBER_KEY);
-      await login(email, password);
+      await login(normalizedEmail, password);
       router.replace("/admin");
     } catch (caught) {
       setError(loginErrorMessage(caught));

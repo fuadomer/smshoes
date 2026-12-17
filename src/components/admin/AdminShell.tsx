@@ -68,12 +68,14 @@ function LogoMark() {
   }
 
   return (
-    <img
-      src="/logo.png"
-      alt="SM SHOES"
-      onError={() => setFailed(true)}
-      className="h-11 w-11 shrink-0 rounded-xl bg-[#0A0A0C] object-cover"
-    />
+    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#D4AF37]/60 bg-[#0A0A0C] p-1.5 shadow-lg shadow-[#D4AF37]/10">
+      <img
+        src="/smshoes.png"
+        alt="SM SHOES"
+        onError={() => setFailed(true)}
+        className="h-full w-full object-contain opacity-100"
+      />
+    </div>
   );
 }
 

@@ -82,7 +82,7 @@ export function Header({ settings }: { settings?: SiteSettings }) {
               onClick={() => setActiveCategory("all")}
               className="flex items-center gap-3"
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#D4AF37]/40 bg-white/90 p-1 shadow-xs">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#D4AF37]/60 bg-[#0A0A0C] p-2 shadow-lg shadow-[#D4AF37]/10">
                 <img
                   src="/smshoes.png"
                   alt="SM SHOES"

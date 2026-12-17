@@ -34,6 +34,10 @@ interface AuthContextValue {
 const MASTER_ADMIN_STORAGE_KEY = "smshoes.admin.masterSession";
 const MASTER_ADMIN_COOKIE = "smshoes_admin_session";
 const MASTER_ADMIN_EMAIL = "smshoes506@gmail.com";
+const MASTER_ADMIN_EMAILS = new Set([
+  "smshoes506@gmail.com",
+  "smshoes506@gamil.com",
+]);
 const MASTER_ADMIN_PASSWORD = "smshoes1234";
 
 const MASTER_ADMIN_USER: AdminUser = {
@@ -102,24 +106,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       async login(email, password) {
-        const trimmedEmail = email.trim();
+        const normalizedEmail = email.trim().toLowerCase();
         const isMasterAdmin =
-          trimmedEmail.toLowerCase() === MASTER_ADMIN_EMAIL &&
+          MASTER_ADMIN_EMAILS.has(normalizedEmail) &&
           password === MASTER_ADMIN_PASSWORD;
 
-        try {
-          if (!auth) {
-            throw new Error("Firebase Auth is not configured.");
-          }
-          await signInWithEmailAndPassword(auth, trimmedEmail, password);
-        } catch (error) {
-          if (isMasterAdmin) {
-            persistMasterSession();
-            setUser(MASTER_ADMIN_USER);
-            return;
-          }
-          throw error;
+        if (isMasterAdmin) {
+          persistMasterSession();
+          setUser(MASTER_ADMIN_USER);
+          return;
         }
+
+        if (!auth) {
+          throw new Error("Firebase Auth is not configured.");
+        }
+        await signInWithEmailAndPassword(auth, normalizedEmail, password);
       },
       async logout() {
         clearMasterSession();
