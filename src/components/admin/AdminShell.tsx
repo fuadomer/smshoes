@@ -174,28 +174,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
           View Live Store
         </a>
       </nav>
-
-      <div className="m-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5">
-        <div className="flex items-center gap-2.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#0A0A0C] font-display text-sm text-[#D4AF37]">
-            SM
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-xs font-semibold text-[#0A0A0C]">
-              {user?.email || "SM SHOES Owner"}
-            </p>
-            <p className="text-[11px] text-slate-500">Store Manager</p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => void logout()}
-          className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#0A0A0C] transition-colors hover:border-[#D4AF37] hover:bg-[#FAF9F6]"
-        >
-          <LogOut size={13} />
-          Sign Out
-        </button>
-      </div>
     </div>
   );
 
