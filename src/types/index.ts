@@ -14,5 +14,6 @@ export type {
   SiteSettings,
   SocialLinks,
   TestimonialItem,
+  ThemeSettings,
 } from "./settings";
 export type { UserProfile, UserRole } from "./user";

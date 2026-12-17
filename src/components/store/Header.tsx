@@ -33,6 +33,9 @@ export function Header({ settings }: { settings?: SiteSettings }) {
     "Luxury Women's Shoes • Free delivery in town on orders over 3,000 ETB • Order via WhatsApp or Pay via E-birr / Kaafi / CBE";
   const brandName = settings?.brandName?.trim() || "SM SHOES";
   const tagline = settings?.tagline?.trim() || "Luxury Atelier";
+  const primaryColor = settings?.theme?.primaryColor || "#D4AF37";
+  const accentColor = settings?.theme?.accentColor || "#E56B91";
+  const heroBg = settings?.theme?.heroBg || "#0A0A0C";
 
   function handleNavClick(
     category: string | null,
@@ -55,11 +58,14 @@ export function Header({ settings }: { settings?: SiteSettings }) {
   return (
     <>
       {/* Top Announcement Bar */}
-      <div className="bg-[#0A0A0C] px-4 py-2 text-center text-[11px] font-medium tracking-wide text-[#FAF9F6] sm:text-xs">
+      <div
+        style={{ backgroundColor: heroBg }}
+        className="px-4 py-2 text-center text-[11px] font-medium tracking-wide text-[#FAF9F6] sm:text-xs"
+      >
         <span className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-          <span className="text-[#D4AF37]">✦</span>
+          <span style={{ color: primaryColor }}>✦</span>
           <span>{announcementText}</span>
-          <span className="text-[#D4AF37]">✦</span>
+          <span style={{ color: primaryColor }}>✦</span>
         </span>
       </div>
 
@@ -148,11 +154,17 @@ export function Header({ settings }: { settings?: SiteSettings }) {
               <ShoppingBag size={16} className="text-[#0A0A0C]" />
               <span className="hidden sm:inline">Bag</span>
               {cartCount > 0 ? (
-                <span className="grid min-w-5 h-5 place-items-center rounded-full bg-[#E56B91] px-1.5 text-[11px] font-bold text-white shadow-xs">
+                <span
+                  style={{ backgroundColor: accentColor }}
+                  className="grid min-w-5 h-5 place-items-center rounded-full px-1.5 text-[11px] font-bold text-white shadow-xs"
+                >
                   {cartCount}
                 </span>
               ) : (
-                <span className="grid min-w-5 h-5 place-items-center rounded-full bg-[#E56B91]/15 px-1.5 text-[11px] font-bold text-[#E56B91]">
+                <span
+                  style={{ color: accentColor }}
+                  className="grid min-w-5 h-5 place-items-center rounded-full bg-[#E56B91]/15 px-1.5 text-[11px] font-bold"
+                >
                   0
                 </span>
               )}

@@ -327,10 +327,14 @@ function ProductCard({
   product,
   whatsappNumber,
   currency,
+  primaryColor,
+  accentColor,
 }: {
   product: Product;
   whatsappNumber: string;
   currency: string;
+  primaryColor: string;
+  accentColor: string;
 }) {
   const { addToCart } = useCart();
   const sizes =
@@ -377,12 +381,18 @@ function ProductCard({
         />
         <div className="absolute top-3.5 left-3.5 flex flex-wrap gap-1.5">
           {product.isNewArrival ? (
-            <span className="rounded-full bg-[#0A0A0C]/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#D4AF37] backdrop-blur-xs">
+            <span
+              style={{ color: primaryColor }}
+              className="rounded-full bg-[#0A0A0C]/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] backdrop-blur-xs"
+            >
               New Arrival
             </span>
           ) : null}
           {product.isFeatured ? (
-            <span className="rounded-full bg-[#E56B91] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white">
+            <span
+              style={{ backgroundColor: accentColor }}
+              className="rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white"
+            >
               Featured
             </span>
           ) : null}
@@ -391,7 +401,10 @@ function ProductCard({
 
       {/* Details */}
       <div className="flex flex-1 flex-col p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E56B91]">
+        <p
+          style={{ color: accentColor }}
+          className="text-[11px] font-semibold uppercase tracking-[0.22em]"
+        >
           {product.categoryName || "Luxury Collection"}
         </p>
 
@@ -515,6 +528,7 @@ export default function HomePage() {
             data.testimonials ?? DEFAULT_SITE_SETTINGS.testimonials,
           deliveryHubs:
             data.deliveryHubs ?? DEFAULT_SITE_SETTINGS.deliveryHubs,
+          theme: { ...DEFAULT_SITE_SETTINGS.theme!, ...(data.theme ?? {}) },
           paymentAccounts:
             data.paymentAccounts ?? DEFAULT_SITE_SETTINGS.paymentAccounts,
         }));
@@ -614,6 +628,10 @@ export default function HomePage() {
   }, [products, searchQuery, activeCategory]);
 
   const currency = settings.currency || "ETB";
+  const heroBg = settings.theme?.heroBg || "#0A0A0C";
+  const primaryColor = settings.theme?.primaryColor || "#D4AF37";
+  const accentColor = settings.theme?.accentColor || "#E56B91";
+  const textColor = settings.theme?.textColor || "#FAF9F6";
   const whatsappNumber =
     settings.contact?.whatsappNumber?.trim() ||
     settings.whatsappNumber?.trim() ||
@@ -643,19 +661,28 @@ export default function HomePage() {
 
       <main>
         {/* Hero Section */}
-        <section className="relative overflow-hidden bg-[#0A0A0C] text-[#FAF9F6]">
+        <section
+          style={{ backgroundColor: heroBg, color: textColor }}
+          className="relative overflow-hidden"
+        >
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(212,175,55,0.18),transparent_55%),radial-gradient(circle_at_bottom_left,rgba(229,107,145,0.12),transparent_45%)]" />
 
           <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-12 lg:px-8">
             <div className="space-y-6 lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/40 bg-white/5 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#D4AF37]">
+              <div
+                style={{
+                  borderColor: `${primaryColor}66`,
+                  color: primaryColor,
+                }}
+                className="inline-flex items-center gap-2 rounded-full border bg-white/5 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.28em]"
+              >
                 <Sparkles size={13} />
                 {settings.hero?.badgeText ||
                   settings.hero?.badge ||
                   "Royal Signature Atelier"}
               </div>
 
-              <h1 className="font-display text-5xl leading-[1.05] font-semibold tracking-tight text-[#FAF9F6] sm:text-6xl lg:text-7xl">
+              <h1 className="font-display text-5xl leading-[1.05] font-semibold tracking-tight sm:text-6xl lg:text-7xl">
                 {settings.hero?.title || "Quiet Luxury For Her Steps"}
               </h1>
 
@@ -668,7 +695,8 @@ export default function HomePage() {
                 <a
                   href="#collection"
                   onClick={() => setActiveCategory("all")}
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#b89328] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-[#0A0A0C] shadow-lg transition-transform hover:scale-[1.02]"
+                  style={{ backgroundColor: primaryColor }}
+                  className="inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-[#0A0A0C] shadow-lg transition-transform hover:scale-[1.02]"
                 >
                   {settings.hero?.primaryCtaText ||
                     settings.hero?.primaryCta ||
@@ -818,6 +846,8 @@ export default function HomePage() {
                   product={product}
                   whatsappNumber={whatsappNumber}
                   currency={currency}
+                  primaryColor={primaryColor}
+                  accentColor={accentColor}
                 />
               ))}
             </div>
@@ -826,7 +856,14 @@ export default function HomePage() {
 
         {/* Exclusive Atelier Campaign / Advertisement */}
         <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[2.25rem] border border-[#D4AF37]/45 bg-[#0A0A0C] text-[#FAF9F6] shadow-2xl">
+          <div
+            style={{
+              backgroundColor: heroBg,
+              borderColor: `${primaryColor}73`,
+              color: textColor,
+            }}
+            className="relative overflow-hidden rounded-[2.25rem] border shadow-2xl"
+          >
             <div
               aria-hidden
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(212,175,55,0.28),transparent_48%),radial-gradient(circle_at_85%_80%,rgba(229,107,145,0.16),transparent_45%),linear-gradient(120deg,rgba(212,175,55,0.06)_0%,transparent_55%)]"
@@ -834,12 +871,21 @@ export default function HomePage() {
 
             <div className="relative grid items-center gap-8 p-7 sm:p-12 lg:grid-cols-12">
               <div className="space-y-5 lg:col-span-7">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/50 bg-[#D4AF37]/15 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#F5E6B3]">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#E56B91]" />
+                <div
+                  style={{ borderColor: `${primaryColor}80` }}
+                  className="inline-flex items-center gap-2 rounded-full border bg-[#D4AF37]/15 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#F5E6B3]"
+                >
+                  <span
+                    style={{ backgroundColor: accentColor }}
+                    className="h-2 w-2 animate-pulse rounded-full"
+                  />
                   {settings.campaign?.badge || "VIP Pre-Order • Limited Release"}
                 </div>
 
-                <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[#D4AF37]">
+                <p
+                  style={{ color: primaryColor }}
+                  className="text-xs font-semibold uppercase tracking-[0.35em]"
+                >
                   Exclusive Atelier Campaign
                 </p>
 
@@ -862,7 +908,8 @@ export default function HomePage() {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#D4AF37] via-[#F5E6B3] to-[#D4AF37] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#0A0A0C] shadow-[0_0_25px_rgba(212,175,55,0.4)] transition-transform hover:scale-[1.03] animate-pulse"
+                    style={{ backgroundColor: primaryColor }}
+                    className="inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#0A0A0C] shadow-[0_0_25px_rgba(212,175,55,0.4)] transition-transform hover:scale-[1.03] animate-pulse"
                   >
                     <MessageCircle size={16} />
                     Inquire via WhatsApp VIP Concierge

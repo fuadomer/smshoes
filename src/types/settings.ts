@@ -82,6 +82,14 @@ export interface SeoSettings {
   description: string;
 }
 
+export interface ThemeSettings {
+  preset: string;
+  heroBg: string;
+  primaryColor: string;
+  accentColor: string;
+  textColor: string;
+}
+
 /** Storefront copy and commerce rules. Every customer-facing string lives here. */
 export interface SiteSettings {
   brandName: string;
@@ -102,6 +110,7 @@ export interface SiteSettings {
   contact?: ContactContent;
   testimonials?: TestimonialItem[];
   deliveryHubs?: DeliveryHubItem[];
+  theme?: ThemeSettings;
   paymentAccounts: PaymentAccount[];
   socialLinks: SocialLinks;
   seo: SeoSettings;

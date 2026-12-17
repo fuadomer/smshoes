@@ -11,6 +11,7 @@ import type {
   PaymentMethod,
   SiteSettings,
   TestimonialItem,
+  ThemeSettings,
 } from "@/types";
 import {
   BookOpen,
@@ -18,21 +19,80 @@ import {
   Home,
   ImagePlus,
   Loader2,
+  Palette,
   Phone,
   Plus,
   Save,
   ShoppingBag,
+  Sparkles,
   Trash2,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-type CmsTab = "home" | "shop" | "about" | "contact";
+type CmsTab = "home" | "shop" | "about" | "contact" | "theme";
 
 const TABS: { id: CmsTab; label: string; icon: typeof Home }[] = [
   { id: "home", label: "Home Page", icon: Home },
   { id: "shop", label: "Shop & Offers", icon: ShoppingBag },
   { id: "about", label: "About Us", icon: BookOpen },
   { id: "contact", label: "Contact & Atelier", icon: Phone },
+  { id: "theme", label: "Theme & Colors", icon: Palette },
+];
+
+const THEME_PRESETS: {
+  id: string;
+  name: string;
+  subtitle: string;
+  theme: ThemeSettings;
+}[] = [
+  {
+    id: "royal-obsidian",
+    name: "Royal Obsidian",
+    subtitle: "Signature black, 24k gold & rose",
+    theme: {
+      preset: "royal-obsidian",
+      heroBg: "#0A0A0C",
+      primaryColor: "#D4AF37",
+      accentColor: "#E56B91",
+      textColor: "#FAF9F6",
+    },
+  },
+  {
+    id: "champagne-ivory",
+    name: "Champagne Ivory",
+    subtitle: "Warm espresso & champagne gold",
+    theme: {
+      preset: "champagne-ivory",
+      heroBg: "#1C1814",
+      primaryColor: "#E5C378",
+      accentColor: "#D4AF37",
+      textColor: "#FAF9F6",
+    },
+  },
+  {
+    id: "blush-rose",
+    name: "Blush Rose & Gold",
+    subtitle: "Deep plum-rose with radiant pink",
+    theme: {
+      preset: "blush-rose",
+      heroBg: "#1F0E14",
+      primaryColor: "#D4AF37",
+      accentColor: "#F472B6",
+      textColor: "#FAF9F6",
+    },
+  },
+  {
+    id: "midnight-navy",
+    name: "Midnight Navy",
+    subtitle: "Celestial navy, gold & sapphire",
+    theme: {
+      preset: "midnight-navy",
+      heroBg: "#080E1A",
+      primaryColor: "#F3D078",
+      accentColor: "#38BDF8",
+      textColor: "#FAF9F6",
+    },
+  },
 ];
 
 function ImageUploadField({
@@ -161,6 +221,7 @@ export default function AdminSettingsPage() {
     settings.testimonials ?? DEFAULT_SITE_SETTINGS.testimonials!;
   const deliveryHubs =
     settings.deliveryHubs ?? DEFAULT_SITE_SETTINGS.deliveryHubs!;
+  const theme = settings.theme ?? DEFAULT_SITE_SETTINGS.theme!;
 
   function getAccount(method: PaymentMethod) {
     return (
@@ -948,6 +1009,208 @@ export default function AdminSettingsPage() {
                     </label>
                   </div>
                 ))}
+              </div>
+            </section>
+          </div>
+        ) : null}
+
+        {/* TAB 5: THEME & COLORS */}
+        {activeTab === "theme" ? (
+          <div className="space-y-6">
+            {/* 4 Luxury Preset Switches */}
+            <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-4">
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-[#0A0A0C]">
+                  Luxury Theme Presets
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Switch your storefront palette in 1 click or customize colors
+                  below.
+                </p>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {THEME_PRESETS.map((preset) => {
+                  const selected = theme.preset === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() =>
+                        setSettings((prev) => ({
+                          ...prev,
+                          theme: preset.theme,
+                        }))
+                      }
+                      className={`flex flex-col justify-between rounded-2xl border p-4 text-left transition-all ${
+                        selected
+                          ? "border-[#D4AF37] bg-[#FAF9F6] ring-2 ring-[#D4AF37]/30 shadow-sm"
+                          : "border-slate-200 bg-white hover:border-[#D4AF37]/50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="h-5 w-5 rounded-full border border-black/15"
+                          style={{ backgroundColor: preset.theme.heroBg }}
+                        />
+                        <span
+                          className="h-5 w-5 rounded-full border border-black/15"
+                          style={{ backgroundColor: preset.theme.primaryColor }}
+                        />
+                        <span
+                          className="h-5 w-5 rounded-full border border-black/15"
+                          style={{ backgroundColor: preset.theme.accentColor }}
+                        />
+                      </div>
+                      <div className="mt-3">
+                        <p className="font-display text-lg font-semibold text-[#0A0A0C]">
+                          {preset.name}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {preset.subtitle}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Custom Color Pickers */}
+            <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-4">
+              <h2 className="font-display text-2xl font-semibold text-[#0A0A0C]">
+                Custom Color Pickers
+              </h2>
+
+              <div className="grid gap-4 sm:grid-cols-3">
+                <label className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <div>
+                    <span className="block text-xs font-semibold text-slate-700">
+                      Hero Background
+                    </span>
+                    <span className="font-mono text-xs text-slate-500">
+                      {theme.heroBg}
+                    </span>
+                  </div>
+                  <input
+                    type="color"
+                    value={theme.heroBg}
+                    onChange={(e) =>
+                      setSettings((prev) => ({
+                        ...prev,
+                        theme: {
+                          ...theme,
+                          preset: "custom",
+                          heroBg: e.target.value,
+                        },
+                      }))
+                    }
+                    className="h-10 w-12 cursor-pointer rounded-lg border border-slate-200 bg-white p-0.5"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <div>
+                    <span className="block text-xs font-semibold text-slate-700">
+                      Primary Brand / Button
+                    </span>
+                    <span className="font-mono text-xs text-slate-500">
+                      {theme.primaryColor}
+                    </span>
+                  </div>
+                  <input
+                    type="color"
+                    value={theme.primaryColor}
+                    onChange={(e) =>
+                      setSettings((prev) => ({
+                        ...prev,
+                        theme: {
+                          ...theme,
+                          preset: "custom",
+                          primaryColor: e.target.value,
+                        },
+                      }))
+                    }
+                    className="h-10 w-12 cursor-pointer rounded-lg border border-slate-200 bg-white p-0.5"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                  <div>
+                    <span className="block text-xs font-semibold text-slate-700">
+                      Badge &amp; Accent
+                    </span>
+                    <span className="font-mono text-xs text-slate-500">
+                      {theme.accentColor}
+                    </span>
+                  </div>
+                  <input
+                    type="color"
+                    value={theme.accentColor}
+                    onChange={(e) =>
+                      setSettings((prev) => ({
+                        ...prev,
+                        theme: {
+                          ...theme,
+                          preset: "custom",
+                          accentColor: e.target.value,
+                        },
+                      }))
+                    }
+                    className="h-10 w-12 cursor-pointer rounded-lg border border-slate-200 bg-white p-0.5"
+                  />
+                </label>
+              </div>
+            </section>
+
+            {/* Live Preview Card */}
+            <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+                Live Storefront Hero Preview
+              </p>
+              <div
+                className="rounded-3xl border p-6 sm:p-8"
+                style={{
+                  backgroundColor: theme.heroBg,
+                  borderColor: `${theme.primaryColor}66`,
+                  color: theme.textColor,
+                }}
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-widest"
+                    style={{
+                      borderColor: `${theme.primaryColor}66`,
+                      color: theme.primaryColor,
+                    }}
+                  >
+                    <Sparkles size={12} />
+                    Royal Signature Atelier
+                  </span>
+                  <span
+                    className="rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white"
+                    style={{ backgroundColor: theme.accentColor }}
+                  >
+                    Featured Edition
+                  </span>
+                </div>
+
+                <h3 className="mt-4 font-display text-3xl font-semibold">
+                  Quiet Luxury{" "}
+                  <span style={{ color: theme.primaryColor }}>
+                    For Her Steps
+                  </span>
+                </h3>
+                <p className="mt-2 max-w-lg text-xs text-white/75">
+                  Previewing your live Hero background, primary CTA button, and
+                  highlight badge colors before publishing.
+                </p>
+                <span
+                  className="mt-4 inline-flex items-center rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#0A0A0C]"
+                  style={{ backgroundColor: theme.primaryColor }}
+                >
+                  Explore Collection →
+                </span>
               </div>
             </section>
           </div>

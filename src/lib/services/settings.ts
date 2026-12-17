@@ -144,6 +144,13 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
       active: true,
     },
   ],
+  theme: {
+    preset: "royal-obsidian",
+    heroBg: "#0A0A0C",
+    primaryColor: "#D4AF37",
+    accentColor: "#E56B91",
+    textColor: "#FAF9F6",
+  },
   paymentAccounts,
   socialLinks: {
     instagram: "",
@@ -180,6 +187,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     contact: { ...DEFAULT_SITE_SETTINGS.contact!, ...(data.contact ?? {}) },
     testimonials: data.testimonials ?? DEFAULT_SITE_SETTINGS.testimonials,
     deliveryHubs: data.deliveryHubs ?? DEFAULT_SITE_SETTINGS.deliveryHubs,
+    theme: { ...DEFAULT_SITE_SETTINGS.theme!, ...(data.theme ?? {}) },
     paymentAccounts:
       data.paymentAccounts ?? DEFAULT_SITE_SETTINGS.paymentAccounts,
   };
