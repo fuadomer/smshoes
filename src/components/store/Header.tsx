@@ -91,7 +91,7 @@ export function Header({ settings }: { settings?: SiteSettings }) {
               <img
                 src="/smshoes.png"
                 alt="SM SHOES"
-                className="h-10 w-auto object-contain md:h-12"
+                className="h-12 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)] contrast-150 brightness-90 transition-transform duration-300 hover:scale-105"
               />
               <div className="leading-none">
                 <span className="font-display text-xl font-semibold tracking-wider text-[#0A0A0C] sm:text-2xl">
