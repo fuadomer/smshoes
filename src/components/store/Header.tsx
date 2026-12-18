@@ -88,11 +88,13 @@ export function Header({ settings }: { settings?: SiteSettings }) {
               onClick={() => setActiveCategory("all")}
               className="flex items-center gap-3"
             >
-              <img
-                src="/smshoes.png"
-                alt="SM SHOES"
-                className="h-12 w-auto object-contain filter drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)] contrast-150 brightness-90 transition-transform duration-300 hover:scale-105"
-              />
+              <div className="flex items-center justify-center rounded-xl border border-[#D4AF37]/50 bg-[#0A0A0C] px-3 py-1.5 shadow-md">
+                <img
+                  src="/smshoes.png"
+                  alt="SM SHOES"
+                  className="h-9 w-auto object-contain brightness-125 contrast-125"
+                />
+              </div>
               <div className="leading-none">
                 <span className="font-display text-xl font-semibold tracking-wider text-[#0A0A0C] sm:text-2xl">
                   {brandName}

@@ -21,11 +21,13 @@ export function Footer({ settings }: { settings?: SiteSettings }) {
         <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
           {/* Left: Vibrant Logo + Haute Tagline */}
           <div className="flex items-center gap-3">
-            <img
-              src="/smshoes.png"
-              alt="SM SHOES"
-              className="h-10 w-auto object-contain md:h-12"
-            />
+            <div className="flex items-center justify-center rounded-xl border border-[#D4AF37]/50 bg-[#0A0A0C] px-3 py-1.5 shadow-md">
+              <img
+                src="/smshoes.png"
+                alt="SM SHOES"
+                className="h-9 w-auto object-contain brightness-125 contrast-125"
+              />
+            </div>
             <div>
               <p className="font-display text-lg font-semibold tracking-wider text-[#FAF9F6]">
                 SM SHOES

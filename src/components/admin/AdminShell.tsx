@@ -69,12 +69,14 @@ function LogoMark() {
   }
 
   return (
-    <img
-      src="/smshoes.png"
-      alt="SM SHOES"
-      onError={() => setFailed(true)}
-      className="h-10 w-auto shrink-0 object-contain"
-    />
+    <div className="flex shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/50 bg-[#0A0A0C] px-2.5 py-1.5 shadow-md">
+      <img
+        src="/smshoes.png"
+        alt="SM SHOES"
+        onError={() => setFailed(true)}
+        className="h-9 w-auto object-contain brightness-125 contrast-125"
+      />
+    </div>
   );
 }
 

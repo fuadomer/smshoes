@@ -789,27 +789,25 @@ export default function HomePage() {
             </div>
 
             <div className="lg:col-span-6">
-              <div
-                className={
-                  isGlass
-                    ? "relative mx-auto max-w-lg overflow-hidden rounded-[2rem] border border-white/20 bg-white/[0.05] p-2.5 shadow-2xl shadow-black/50 backdrop-blur-2xl before:pointer-events-none before:absolute before:inset-0 before:bg-gradient-to-b before:from-white/10 before:to-transparent"
-                    : "relative mx-auto max-w-lg overflow-hidden rounded-[2rem] border border-[#D4AF37]/40 bg-[#141418] p-2.5 shadow-2xl"
-                }
-              >
-                <div className="aspect-[4/4.2] overflow-hidden rounded-[1.5rem]">
-                  <img
-                    src={settings.hero?.imageUrl || HERO_IMAGE}
-                    alt="SM SHOES Luxury Women's Heels"
-                    className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
-                  />
-                </div>
-                <div className="absolute right-6 bottom-6 left-6 rounded-2xl border border-[#D4AF37]/30 bg-[#0A0A0C]/80 px-5 py-3.5 backdrop-blur-md">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#D4AF37]">
-                    Signature Atelier
-                  </p>
-                  <p className="mt-0.5 font-display text-xl text-white">
-                    Free Town Delivery Over 3,000 ETB
-                  </p>
+              <div className="group relative mx-auto max-w-lg animate-[float_6s_ease-in-out_infinite] before:pointer-events-none before:absolute before:-inset-2 before:animate-pulse before:rounded-[2.5rem] before:bg-gradient-to-r before:from-[#D4AF37]/30 before:via-[#E56B91]/20 before:to-[#D4AF37]/30 before:opacity-75 before:blur-xl">
+                <div
+                  className={
+                    isGlass
+                      ? "relative overflow-hidden rounded-[2rem] border border-white/20 bg-white/[0.05] p-2.5 shadow-2xl shadow-black/50 backdrop-blur-2xl"
+                      : "relative overflow-hidden rounded-[2rem] border border-[#D4AF37]/40 bg-[#141418] p-2.5 shadow-2xl"
+                  }
+                >
+                  <div className="relative aspect-[4/4.2] overflow-hidden rounded-[1.5rem]">
+                    <img
+                      src={settings.hero?.imageUrl || HERO_IMAGE}
+                      alt="SM SHOES Luxury Women's Heels"
+                      className="h-full w-full object-cover transition-all duration-700 ease-out group-hover:scale-108"
+                    />
+                    <div
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent group-hover:animate-[shimmer_1.4s_ease-in-out]"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -1208,11 +1206,13 @@ function Footer({ settings }: { settings?: SiteSettings }) {
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
           <div className="flex items-center gap-3">
-            <img
-              src="/smshoes.png"
-              alt="SM SHOES"
-              className="h-10 w-auto object-contain md:h-12"
-            />
+            <div className="flex items-center justify-center rounded-xl border border-[#D4AF37]/50 bg-[#0A0A0C] px-3 py-1.5 shadow-md">
+              <img
+                src="/smshoes.png"
+                alt="SM SHOES"
+                className="h-9 w-auto object-contain brightness-125 contrast-125"
+              />
+            </div>
             <div>
               <p className="font-display text-lg font-semibold tracking-wider text-[#FAF9F6]">
                 {settings?.brandName?.trim() || "SM SHOES"}
