@@ -13,8 +13,38 @@ import { requireDb } from "./firestore";
 
 const COLLECTION = "categories";
 
+const STALE_CATEGORY_IMAGES = new Set([
+  "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?q=80&w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=900&q=80",
+  "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?q=80&w=1200&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=900&q=80",
+]);
+
+const LUXURY_CATEGORY_FALLBACKS: Record<string, string> = {
+  heels:
+    "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?q=80&w=1200&auto=format&fit=crop",
+  flats:
+    "https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?q=80&w=1200&auto=format&fit=crop",
+  sandals:
+    "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?q=80&w=1200&auto=format&fit=crop",
+  evening:
+    "https://images.unsplash.com/photo-1560343090-f0409e92791a?q=80&w=1200&auto=format&fit=crop",
+};
+
 function toCategory(id: string, data: Omit<Category, "id">): Category {
-  return { id, ...data };
+  const slugKey = (data.slug || data.name || "").toLowerCase();
+  const isStale =
+    !data.imageUrl ||
+    STALE_CATEGORY_IMAGES.has(data.imageUrl) ||
+    data.imageUrl.includes("photo-1595950653106") ||
+    data.imageUrl.includes("photo-1608256246200");
+  return {
+    id,
+    ...data,
+    imageUrl: isStale
+      ? LUXURY_CATEGORY_FALLBACKS[slugKey] ?? LUXURY_CATEGORY_FALLBACKS.heels
+      : data.imageUrl,
+  };
 }
 
 export async function getCategories(activeOnly = false): Promise<Category[]> {

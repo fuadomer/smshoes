@@ -7,7 +7,7 @@ import { db } from "@/lib/firebase";
 import { DEFAULT_SITE_SETTINGS, SETTINGS_DOC_ID } from "@/lib/services/settings";
 import { buildWhatsAppUrl, formatPrice } from "@/lib/utils";
 import type { Category, Product, SiteSettings } from "@/types";
-import { collection, doc, onSnapshot } from "firebase/firestore";
+import { collection, doc, onSnapshot, updateDoc } from "firebase/firestore";
 import {
   ArrowRight,
   Award,
@@ -550,10 +550,34 @@ export default function HomePage() {
       collection(db, "categories"),
       (snapshot) => {
         const liveCategories = snapshot.docs
-          .map((entry) => ({
-            id: entry.id,
-            ...(entry.data() as Omit<Category, "id">),
-          }))
+          .map((entry) => {
+            const raw = entry.data() as Omit<Category, "id">;
+            const slugKey = (raw.slug || raw.name || "").toLowerCase();
+            const stale =
+              !raw.imageUrl ||
+              raw.imageUrl.includes("photo-1595950653106") ||
+              raw.imageUrl.includes("photo-1608256246200");
+            const cleanUrl = stale
+              ? CATEGORY_LUXURY_OVERRIDES[slugKey]?.imageUrl || HERO_IMAGE
+              : raw.imageUrl;
+
+            if (
+              db &&
+              raw.imageUrl &&
+              (raw.imageUrl.includes("photo-1595950653106") ||
+                raw.imageUrl.includes("photo-1608256246200"))
+            ) {
+              void updateDoc(doc(db, "categories", entry.id), {
+                imageUrl: cleanUrl,
+              }).catch(() => {});
+            }
+
+            return {
+              id: entry.id,
+              ...raw,
+              imageUrl: cleanUrl,
+            };
+          })
           .filter((cat) => cat.isActive !== false)
           .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
@@ -596,24 +620,54 @@ export default function HomePage() {
   }, []);
 
   const displayCategories = useMemo(() => {
-    if (categories.length > 0) {
-      return categories.map((cat) => {
-        const slugKey = (cat.slug || cat.name).toLowerCase();
-        const enforced = CATEGORY_LUXURY_OVERRIDES[slugKey];
-        return {
-          id: cat.id,
-          name: cat.name,
-          slug: slugKey,
-          subtitle:
-            cat.description?.trim() ||
-            enforced?.subtitle ||
-            "Curated luxury women's silhouettes",
-          imageUrl: cat.imageUrl?.trim() || enforced?.imageUrl || HERO_IMAGE,
-        };
-      });
-    }
-    return SAMPLE_CATEGORIES;
-  }, [categories]);
+    const source =
+      categories.length > 0
+        ? categories.map((cat) => ({
+            id: cat.id,
+            name: cat.name,
+            slug: (cat.slug || cat.name).toLowerCase(),
+            subtitle: cat.description?.trim() || "",
+            imageUrl: cat.imageUrl?.trim() || "",
+          }))
+        : SAMPLE_CATEGORIES;
+
+    return source.map((cat) => {
+      const slugKey = cat.slug.toLowerCase();
+      const enforced = CATEGORY_LUXURY_OVERRIDES[slugKey];
+
+      // Find the newest active product belonging to this category
+      const matchingProduct = products.find(
+        (product) =>
+          product.isActive !== false &&
+          (product.categoryId === cat.id ||
+            product.categoryId.toLowerCase().replace(/^cat-/, "") === slugKey ||
+            product.categoryName.toLowerCase() === cat.name.toLowerCase()) &&
+          Boolean(product.images?.[0]?.trim())
+      );
+
+      const hasStaleUrl =
+        !cat.imageUrl ||
+        cat.imageUrl.includes("photo-1595950653106") ||
+        cat.imageUrl.includes("photo-1608256246200");
+
+      const resolvedImage =
+        matchingProduct?.images?.[0]?.trim() ||
+        (!hasStaleUrl ? cat.imageUrl : "") ||
+        enforced?.imageUrl ||
+        HERO_IMAGE;
+
+      return {
+        id: cat.id,
+        name: cat.name,
+        slug: slugKey,
+        subtitle:
+          cat.subtitle ||
+          enforced?.subtitle ||
+          "Curated luxury women's silhouettes",
+        imageUrl: resolvedImage,
+      };
+    });
+  }, [categories, products]);
 
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -781,7 +835,12 @@ export default function HomePage() {
             </div>
             <button
               type="button"
-              onClick={() => setActiveCategory("all")}
+              onClick={() => {
+                setActiveCategory("all");
+                document
+                  .getElementById("collection")
+                  ?.scrollIntoView({ behavior: "smooth" });
+              }}
               className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0A0A0C]/65 underline decoration-[#D4AF37] underline-offset-4 hover:text-[#D4AF37]"
             >
               View All Shoes
@@ -793,7 +852,13 @@ export default function HomePage() {
               <a
                 key={category.id}
                 href="#collection"
-                onClick={() => setActiveCategory(category.slug)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActiveCategory(category.slug);
+                  document
+                    .getElementById("collection")
+                    ?.scrollIntoView({ behavior: "smooth" });
+                }}
                 className="group relative aspect-[4/4.6] overflow-hidden rounded-3xl border border-[#0A0A0C]/10 bg-[#0A0A0C]"
               >
                 <img
