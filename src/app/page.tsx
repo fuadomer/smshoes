@@ -746,13 +746,7 @@ export default function HomePage() {
           )}
 
           <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-12 lg:px-8">
-            <div
-              className={`space-y-6 lg:col-span-6 ${
-                isGlass
-                  ? "relative overflow-hidden rounded-3xl border border-white/20 bg-white/[0.05] p-6 shadow-2xl shadow-black/50 backdrop-blur-2xl before:pointer-events-none before:absolute before:inset-0 before:bg-gradient-to-b before:from-white/10 before:to-transparent sm:p-8"
-                  : ""
-              }`}
-            >
+            <div className="space-y-6 lg:col-span-6">
               <div
                 style={{
                   borderColor: `${primaryColor}66`,
@@ -1214,13 +1208,11 @@ function Footer({ settings }: { settings?: SiteSettings }) {
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
           <div className="flex items-center gap-3">
-            <div className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#D4AF37] bg-gradient-to-br from-[#181820] via-[#0A0A0C] to-[#141418] p-1.5 shadow-lg shadow-[#D4AF37]/30 before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.25)_0%,transparent_70%)]">
-              <img
-                src="/smshoes.png"
-                alt="SM SHOES"
-                className="relative z-10 h-full w-full object-contain"
-              />
-            </div>
+            <img
+              src="/smshoes.png"
+              alt="SM SHOES"
+              className="h-10 w-auto object-contain md:h-12"
+            />
             <div>
               <p className="font-display text-lg font-semibold tracking-wider text-[#FAF9F6]">
                 {settings?.brandName?.trim() || "SM SHOES"}

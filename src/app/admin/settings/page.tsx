@@ -95,8 +95,8 @@ const THEME_PRESETS: {
   },
   {
     id: "glass",
-    name: "Royal Glassmorphism",
-    subtitle: "Smoked frosted glass, deep refraction & liquid gold radiance",
+    name: "Glass",
+    subtitle: "Pure frosted crystal glass & liquid gold",
     theme: {
       preset: "glass",
       heroBg: "#0B0E14",

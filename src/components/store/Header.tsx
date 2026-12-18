@@ -88,13 +88,11 @@ export function Header({ settings }: { settings?: SiteSettings }) {
               onClick={() => setActiveCategory("all")}
               className="flex items-center gap-3"
             >
-              <div className="relative flex items-center justify-center overflow-hidden rounded-2xl border-2 border-[#D4AF37] bg-gradient-to-br from-[#181820] via-[#0A0A0C] to-[#141418] p-1.5 shadow-lg shadow-[#D4AF37]/30 before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.25)_0%,transparent_70%)]">
-                <img
-                  src="/smshoes.png"
-                  alt="SM SHOES"
-                  className="relative z-10 h-12 w-12 object-contain md:h-14 md:w-14"
-                />
-              </div>
+              <img
+                src="/smshoes.png"
+                alt="SM SHOES"
+                className="h-10 w-auto object-contain md:h-12"
+              />
               <div className="leading-none">
                 <span className="font-display text-xl font-semibold tracking-wider text-[#0A0A0C] sm:text-2xl">
                   {brandName}
