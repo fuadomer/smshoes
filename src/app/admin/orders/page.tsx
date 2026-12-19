@@ -542,10 +542,10 @@ export default function AdminOrdersPage() {
                               disabled={updatingId === order.id}
                               onClick={() => void handleVerifyPayment(order)}
                               title={`Verify ${PAYMENT_LABELS[order.paymentMethod] || order.paymentMethod} payment`}
-                              className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 transition-all hover:border-emerald-600 hover:bg-emerald-600 hover:text-white hover:shadow-[0_0_12px_rgba(16,185,129,0.35)] active:scale-95 disabled:opacity-60"
+                              className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-[#D4AF37]/60 bg-[#D4AF37]/10 px-2.5 py-1 text-[11px] font-semibold text-[#8A6D1D] transition-all hover:border-emerald-600 hover:bg-emerald-600 hover:text-white hover:shadow-[0_0_10px_rgba(16,185,129,0.3)] active:scale-95 disabled:opacity-60"
                             >
                               <Zap size={11} className="shrink-0" />
-                              <span>Verify</span>
+                              <span>Verify Payment</span>
                             </button>
                             <span className="text-[11px] font-medium text-slate-400">
                               {PAYMENT_LABELS[order.paymentMethod] ||
@@ -640,17 +640,17 @@ export default function AdminOrdersPage() {
                 {selectedOrder.isPaid ? (
                   <div className="inline-flex items-center gap-1.5 rounded-md border border-emerald-300/90 bg-emerald-50/70 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-800">
                     <CheckCircle2 size={13} className="shrink-0 text-emerald-600" />
-                    <span>SM SHOES • OFFICIALLY VERIFIED • PAID</span>
+                    <span>VERIFIED • PAID</span>
                   </div>
                 ) : (
                   <button
                     type="button"
                     disabled={updatingId === selectedOrder.id}
                     onClick={() => void handleVerifyPayment(selectedOrder)}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 transition-all hover:border-emerald-600 hover:bg-emerald-600 hover:text-white active:scale-95 disabled:opacity-60 print:hidden"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#D4AF37]/60 bg-[#D4AF37]/10 px-2.5 py-1 text-[11px] font-semibold text-[#8A6D1D] transition-all hover:border-emerald-600 hover:bg-emerald-600 hover:text-white active:scale-95 disabled:opacity-60 print:hidden"
                   >
                     <Zap size={11} className="shrink-0" />
-                    Verify
+                    Verify Payment
                   </button>
                 )}
                 <button

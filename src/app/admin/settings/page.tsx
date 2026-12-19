@@ -546,13 +546,18 @@ export default function AdminSettingsPage() {
                 </span>
                 <textarea
                   rows={2}
-                  value={campaign.subtitle}
+                  value={campaign.story ?? campaign.subtitle}
                   onChange={(e) =>
                     setSettings((prev) => ({
                       ...prev,
-                      campaign: { ...campaign, subtitle: e.target.value },
+                      campaign: {
+                        ...campaign,
+                        subtitle: e.target.value,
+                        story: e.target.value,
+                      },
                     }))
                   }
+                  placeholder="Leave blank to hide campaign story on the storefront"
                   className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-none focus:border-[#D4AF37]"
                 />
               </label>

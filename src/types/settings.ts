@@ -15,6 +15,7 @@ export interface CampaignContent {
   badge: string;
   title: string;
   subtitle: string;
+  story?: string;
   imageUrl: string;
   whatsappMessage: string;
 }

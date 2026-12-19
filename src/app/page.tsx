@@ -1101,75 +1101,85 @@ export default function HomePage() {
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(212,175,55,0.28),transparent_48%),radial-gradient(circle_at_85%_80%,rgba(229,107,145,0.16),transparent_45%),linear-gradient(120deg,rgba(212,175,55,0.06)_0%,transparent_55%)]"
             />
 
-            <div className="relative grid items-center gap-8 p-7 sm:p-12 lg:grid-cols-12">
-              <div className="space-y-5 lg:col-span-7">
-                <div
-                  style={{ borderColor: `${primaryColor}80` }}
-                  className="inline-flex items-center gap-2 rounded-full border bg-[#D4AF37]/15 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#F5E6B3]"
-                >
-                  <span
-                    style={{ backgroundColor: accentColor }}
-                    className="h-2 w-2 animate-pulse rounded-full"
-                  />
-                  {settings.campaign?.badge || "VIP Pre-Order • Limited Release"}
-                </div>
+            {(() => {
+              const campaignBadge = settings.campaign?.badge ?? "";
+              const campaignTitle = settings.campaign?.title ?? "";
+              const campaignStory =
+                settings.campaign?.story ?? settings.campaign?.subtitle ?? "";
 
-                <p
-                  style={{ color: primaryColor }}
-                  className="text-xs font-semibold uppercase tracking-[0.35em]"
-                >
-                  Exclusive Atelier Campaign
-                </p>
+              return (
+                <div className="relative grid items-center gap-8 p-7 sm:p-12 lg:grid-cols-12">
+                  <div className="space-y-5 lg:col-span-7">
+                    {campaignBadge.trim() ? (
+                      <div
+                        style={{ borderColor: `${primaryColor}80` }}
+                        className="inline-flex items-center gap-2 rounded-full border bg-[#D4AF37]/15 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#F5E6B3]"
+                      >
+                        <span
+                          style={{ backgroundColor: accentColor }}
+                          className="h-2 w-2 animate-pulse rounded-full"
+                        />
+                        {campaignBadge}
+                      </div>
+                    ) : null}
 
-                <h2 className="font-display text-3xl leading-[1.1] font-semibold sm:text-5xl">
-                  {settings.campaign?.title ||
-                    "The Royal Signature Collection • Crafted for Elegance"}
-                </h2>
+                    <p
+                      style={{ color: primaryColor }}
+                      className="text-xs font-semibold uppercase tracking-[0.35em]"
+                    >
+                      Exclusive Atelier Campaign
+                    </p>
 
-                <p className="max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
-                  {settings.campaign?.subtitle ||
-                    "Hand-finished satin, champagne crystal hardware, and sculpted archival silhouettes crafted in strictly numbered editions for brides, galas, and collectors."}
-                </p>
+                    {campaignTitle.trim() ? (
+                      <h2 className="font-display text-3xl leading-[1.1] font-semibold sm:text-5xl">
+                        {campaignTitle}
+                      </h2>
+                    ) : null}
 
-                <div className="flex flex-wrap items-center gap-4 pt-2">
-                  <a
-                    href={buildWhatsAppUrl(
-                      whatsappNumber,
-                      settings.campaign?.whatsappMessage ||
-                        "Hello SM SHOES, I would like to order from The Royal Signature Collection"
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ backgroundColor: primaryColor }}
-                    className="inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#0A0A0C] shadow-[0_0_25px_rgba(212,175,55,0.4)] transition-transform hover:scale-[1.03] animate-pulse"
-                  >
-                    <MessageCircle size={16} />
-                    Inquire via WhatsApp VIP Concierge
-                  </a>
+                    {campaignStory.trim() ? (
+                      <p className="max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
+                        {campaignStory}
+                      </p>
+                    ) : null}
 
-                  {settings.promoBanner?.code ? (
-                    <span className="rounded-full border border-[#D4AF37]/40 bg-white/5 px-4 py-2 font-mono text-xs text-[#F5E6B3]">
-                      VIP Code: {settings.promoBanner.code}
-                    </span>
-                  ) : null}
-                </div>
-              </div>
+                    <div className="flex flex-wrap items-center gap-4 pt-2">
+                      <a
+                        href={buildWhatsAppUrl(
+                          whatsappNumber,
+                          settings.campaign?.whatsappMessage ??
+                            "Hello SM SHOES, I would like to inquire about your collection."
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ backgroundColor: primaryColor }}
+                        className="inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#0A0A0C] shadow-[0_0_25px_rgba(212,175,55,0.4)] transition-transform hover:scale-[1.03] animate-pulse"
+                      >
+                        <MessageCircle size={16} />
+                        Inquire via WhatsApp VIP Concierge
+                      </a>
 
-              <div className="lg:col-span-5">
-                <div className="group relative overflow-hidden rounded-[1.75rem] border border-[#D4AF37]/40 bg-[#141418] p-2 shadow-2xl">
-                  <div className="aspect-[4/4.2] overflow-hidden rounded-[1.35rem]">
-                    <img
-                      src={settings.campaign?.imageUrl || CAMPAIGN_IMAGE}
-                      alt={
-                        settings.campaign?.title ||
-                        "The Royal Signature Collection"
-                      }
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
+                      {settings.promoBanner?.code ? (
+                        <span className="rounded-full border border-[#D4AF37]/40 bg-white/5 px-4 py-2 font-mono text-xs text-[#F5E6B3]">
+                          VIP Code: {settings.promoBanner.code}
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="lg:col-span-5">
+                    <div className="group relative overflow-hidden rounded-[1.75rem] border border-[#D4AF37]/40 bg-[#141418] p-2 shadow-2xl">
+                      <div className="aspect-[4/4.2] overflow-hidden rounded-[1.35rem]">
+                        <img
+                          src={settings.campaign?.imageUrl || CAMPAIGN_IMAGE}
+                          alt={campaignTitle || "SM SHOES Campaign"}
+                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
+              );
+            })()}
           </div>
         </section>
 
