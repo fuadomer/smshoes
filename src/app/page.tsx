@@ -91,11 +91,11 @@ const PRODUCT_LUXURY_IMAGES: Record<string, string> = {
 function resolveLuxuryProductImage(product: Product): string {
   const uploaded = product.images?.[0]?.trim();
   if (uploaded) return uploaded;
-  const bySlug = PRODUCT_LUXURY_IMAGES[product.slug.toLowerCase()];
+  const bySlug = PRODUCT_LUXURY_IMAGES[(product.slug || "").toLowerCase()];
   if (bySlug) return bySlug;
-  const byId = PRODUCT_LUXURY_IMAGES[product.id.toLowerCase()];
+  const byId = PRODUCT_LUXURY_IMAGES[(product.id || "").toLowerCase()];
   if (byId) return byId;
-  const catKey = product.categoryName.toLowerCase();
+  const catKey = (product.categoryName || "").toLowerCase();
   if (CATEGORY_LUXURY_OVERRIDES[catKey]) {
     return CATEGORY_LUXURY_OVERRIDES[catKey].imageUrl;
   }
@@ -759,9 +759,10 @@ export default function HomePage() {
       const matchingProduct = products.find(
         (product) =>
           product.isActive !== false &&
-          (product.categoryId === cat.id ||
-            product.categoryId.toLowerCase().replace(/^cat-/, "") === slugKey ||
-            product.categoryName.toLowerCase() === cat.name.toLowerCase()) &&
+          ((product.categoryId || "") === cat.id ||
+            matchesProductCategory(product, slugKey) ||
+            (product.categoryName || "").toLowerCase() ===
+              cat.name.toLowerCase()) &&
           Boolean(product.images?.[0]?.trim())
       );
 
