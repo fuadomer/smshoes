@@ -11,15 +11,18 @@ import {
   CheckCircle2,
   Clock,
   FileText,
+  Gem,
   Loader2,
   MessageCircle,
   Package,
   Printer,
   RefreshCw,
+  ShieldCheck,
   ShoppingBag,
   Truck,
   Wallet,
   X,
+  Zap,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
@@ -36,7 +39,7 @@ const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   cash: "Cash",
   ebirr: "E-birr",
   kaafi: "Kaafi",
-  cbe: "CBE Bank",
+  cbe: "CBE",
 };
 
 const STATUS_STYLES: Record<OrderStatus, string> = {
@@ -77,6 +80,7 @@ export default function AdminOrdersPage() {
     "all"
   );
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [justVerifiedId, setJustVerifiedId] = useState<string | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [selectedTemplateId, setSelectedTemplateId] =
     useState<string>("confirmed");
@@ -158,7 +162,43 @@ export default function AdminOrdersPage() {
   }
 
   async function handleVerifyPayment(order: Order) {
+    if (order.isPaid || updatingId === order.id) return;
+
+    const optimisticPaidAt = new Date().toISOString();
+    const previousState = {
+      isPaid: order.isPaid,
+      status: order.status,
+      paidAt: order.paidAt,
+    };
+
+    // Instant optimistic state transition with micro-animation
     setUpdatingId(order.id);
+    setJustVerifiedId(order.id);
+    setOrders((prev) =>
+      prev.map((item) =>
+        item.id === order.id
+          ? {
+              ...item,
+              isPaid: true,
+              status: "confirmed",
+              paidAt: optimisticPaidAt,
+            }
+          : item
+      )
+    );
+    if (selectedOrder?.id === order.id) {
+      setSelectedOrder((prev) =>
+        prev
+          ? {
+              ...prev,
+              isPaid: true,
+              status: "confirmed",
+              paidAt: optimisticPaidAt,
+            }
+          : prev
+      );
+    }
+
     try {
       const paidAt = await verifyOrderPayment(order.id);
       setOrders((prev) =>
@@ -174,10 +214,25 @@ export default function AdminOrdersPage() {
         );
       }
       showToast(
-        `Payment verified for #${order.orderNumber} (${order.customerName}).`
+        `Lacagta waa la helay • Payment verified for #${order.orderNumber}!`
       );
+      window.setTimeout(() => {
+        setJustVerifiedId((curr) => (curr === order.id ? null : curr));
+      }, 1400);
     } catch {
-      showToast("Failed to verify payment.");
+      // Roll back optimistic state if Firestore write fails
+      setOrders((prev) =>
+        prev.map((item) =>
+          item.id === order.id ? { ...item, ...previousState } : item
+        )
+      );
+      if (selectedOrder?.id === order.id) {
+        setSelectedOrder((prev) =>
+          prev ? { ...prev, ...previousState } : prev
+        );
+      }
+      setJustVerifiedId(null);
+      showToast("Failed to verify payment. Please try again.");
     } finally {
       setUpdatingId(null);
     }
@@ -343,7 +398,7 @@ export default function AdminOrdersPage() {
             <option value="cash">Cash</option>
             <option value="ebirr">E-birr</option>
             <option value="kaafi">Kaafi</option>
-            <option value="cbe">CBE Bank</option>
+            <option value="cbe">CBE</option>
           </select>
         </div>
       </section>
@@ -437,17 +492,26 @@ export default function AdminOrdersPage() {
                       </td>
 
                       <td className="px-5 py-4">
-                        <div className="flex flex-col items-start gap-1">
-                          <span className="inline-flex rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A0A0C]">
+                        <div className="flex flex-col items-start gap-1.5">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/45 bg-[#D4AF37]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A0A0C]">
+                            <Wallet size={11} className="text-[#B89328]" />
                             {PAYMENT_LABELS[order.paymentMethod] ||
                               order.paymentMethod}
                           </span>
                           {order.isPaid ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                              ✓ Paid
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full border border-emerald-400/60 bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600 px-3 py-1 text-[11px] font-bold text-white shadow-[0_0_16px_rgba(16,185,129,0.45)] transition-all duration-500 ${
+                                justVerifiedId === order.id
+                                  ? "scale-105 ring-2 ring-[#D4AF37]/70"
+                                  : ""
+                              }`}
+                            >
+                              <Gem size={12} className="shrink-0 text-[#F5E6B3]" />
+                              <span>Lacagta waa la Helay • Paid ✓</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-semibold text-amber-700">
+                              <Clock size={10} />
                               Pending Payment
                             </span>
                           )}
@@ -483,9 +547,15 @@ export default function AdminOrdersPage() {
                               type="button"
                               disabled={updatingId === order.id}
                               onClick={() => void handleVerifyPayment(order)}
-                              className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
+                              className="group/verify relative inline-flex animate-pulse items-center gap-1.5 overflow-hidden rounded-full border border-[#D4AF37]/70 bg-gradient-to-r from-[#0A0A0C] via-[#17211d] to-emerald-800 px-3.5 py-1.5 text-[11px] font-bold tracking-wide text-[#F5E6B3] shadow-[0_0_16px_rgba(212,175,55,0.35)] transition-all duration-300 hover:animate-none hover:scale-[1.03] hover:border-emerald-300 hover:from-emerald-600 hover:via-emerald-500 hover:to-[#D4AF37] hover:text-[#0A0A0C] hover:shadow-[0_0_24px_rgba(16,185,129,0.55),0_0_14px_rgba(212,175,55,0.45)] active:scale-95 disabled:opacity-60"
                             >
-                              ✔ Verify Payment
+                              <Zap
+                                size={12}
+                                className="shrink-0 text-[#D4AF37] transition-colors group-hover/verify:text-[#0A0A0C]"
+                              />
+                              <span className="whitespace-nowrap">
+                                Xaqiiji Lacagta (Verify Payment)
+                              </span>
                             </button>
                           ) : null}
                           <button
@@ -582,11 +652,60 @@ export default function AdminOrdersPage() {
                     Ref: {selectedOrder.paymentReference}
                   </p>
                 ) : null}
-                <p className="mt-2 inline-block rounded-full border border-[#D4AF37]/40 bg-white px-3 py-0.5 text-xs font-semibold capitalize text-[#0A0A0C]">
-                  Status: {selectedOrder.status}
-                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <p className="inline-block rounded-full border border-[#D4AF37]/40 bg-white px-3 py-0.5 text-xs font-semibold capitalize text-[#0A0A0C]">
+                    Status: {selectedOrder.status}
+                  </p>
+                  {selectedOrder.isPaid ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/60 bg-gradient-to-r from-emerald-500 to-teal-600 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-[0_0_14px_rgba(16,185,129,0.4)]">
+                      <Gem size={11} className="text-[#F5E6B3]" />
+                      Lacagta waa la Helay • Paid ✓
+                    </span>
+                  ) : null}
+                </div>
+                {!selectedOrder.isPaid ? (
+                  <button
+                    type="button"
+                    disabled={updatingId === selectedOrder.id}
+                    onClick={() => void handleVerifyPayment(selectedOrder)}
+                    className="mt-2.5 inline-flex animate-pulse items-center gap-1.5 rounded-full border border-[#D4AF37]/70 bg-gradient-to-r from-[#0A0A0C] via-[#17211d] to-emerald-800 px-3.5 py-1.5 text-[11px] font-bold text-[#F5E6B3] shadow-[0_0_16px_rgba(212,175,55,0.35)] transition-all duration-300 hover:animate-none hover:scale-[1.03] hover:from-emerald-600 hover:to-[#D4AF37] hover:text-[#0A0A0C] hover:shadow-[0_0_24px_rgba(16,185,129,0.55)] active:scale-95 print:hidden"
+                  >
+                    <Zap size={12} className="shrink-0" />
+                    Xaqiiji Lacagta (Verify Payment)
+                  </button>
+                ) : null}
               </div>
             </div>
+
+            {/* Official Digital Verification Seal */}
+            {selectedOrder.isPaid ? (
+              <div className="relative mt-5 overflow-hidden rounded-2xl border-2 border-emerald-500/70 bg-gradient-to-r from-emerald-50 via-white to-emerald-50/80 p-4 shadow-[0_0_24px_rgba(16,185,129,0.18)]">
+                <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left">
+                  <div className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-dashed border-emerald-600 bg-emerald-600/10 text-emerald-700 shadow-inner">
+                    <ShieldCheck size={28} strokeWidth={2.2} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.2em] text-emerald-800">
+                      <CheckCircle2 size={14} className="text-emerald-600" />
+                      OFFICIALLY VERIFIED &amp; RECEIVED - SM SHOES ATELIER
+                    </p>
+                    <p className="mt-1 text-xs font-medium text-emerald-700/90">
+                      Payment confirmed via{" "}
+                      <span className="font-bold text-emerald-900">
+                        {PAYMENT_LABELS[selectedOrder.paymentMethod] ||
+                          selectedOrder.paymentMethod}
+                      </span>
+                      {selectedOrder.paidAt
+                        ? ` on ${new Date(selectedOrder.paidAt).toLocaleString()}`
+                        : ""}
+                    </p>
+                  </div>
+                  <span className="rounded-full border border-emerald-500/40 bg-emerald-600 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white shadow-xs">
+                    PAID ✓
+                  </span>
+                </div>
+              </div>
+            ) : null}
 
             {/* Items Table */}
             <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200">

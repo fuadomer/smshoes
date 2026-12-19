@@ -102,6 +102,42 @@ function resolveLuxuryProductImage(product: Product): string {
   return HERO_IMAGE;
 }
 
+function resolveProductImages(product: Product): string[] {
+  const uploaded = (product.images ?? [])
+    .map((url) => (typeof url === "string" ? url.trim() : ""))
+    .filter(Boolean);
+  if (uploaded.length > 0) return uploaded;
+  return [resolveLuxuryProductImage(product)];
+}
+
+function toTimestampMillis(value: unknown): number {
+  if (!value) return 0;
+  if (typeof value === "number") return value;
+  if (typeof value === "string") {
+    const parsed = Date.parse(value);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === "object") {
+    const maybeTs = value as { toDate?: () => Date; seconds?: number };
+    if (typeof maybeTs.toDate === "function") {
+      return maybeTs.toDate().getTime();
+    }
+    if (typeof maybeTs.seconds === "number") {
+      return maybeTs.seconds * 1000;
+    }
+  }
+  return 0;
+}
+
+function matchesProductCategory(product: Product, targetSlug: string): boolean {
+  const normalizedTarget = targetSlug.toLowerCase();
+  if (normalizedTarget === "all") return true;
+  const catName = (product.categoryName || "").toLowerCase();
+  const catId = (product.categoryId || "").toLowerCase().replace(/^cat-/, "");
+  return catName === normalizedTarget || catId === normalizedTarget;
+}
+
 const SAMPLE_CATEGORIES = [
   {
     id: "heels",
@@ -341,16 +377,35 @@ function ProductCard({
 }) {
   const { addToCart } = useCart();
   const sizes =
-    product.sizes.length > 0 ? product.sizes : ["37", "38", "39", "40"];
+    product.sizes && product.sizes.length > 0
+      ? product.sizes
+      : ["37", "38", "39", "40"];
   const [selectedSize, setSelectedSize] = useState(sizes[0]);
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [quickOrderFeedback, setQuickOrderFeedback] = useState(false);
-  const selectedColor = product.colors[0]?.name || "Signature";
-  const [imgSrc, setImgSrc] = useState(() => resolveLuxuryProductImage(product));
+  const selectedColor = product.colors?.[0]?.name || "Signature";
+
+  const galleryImages = useMemo(
+    () => resolveProductImages(product),
+    [product]
+  );
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
-    setImgSrc(resolveLuxuryProductImage(product));
-  }, [product]);
+    setActiveImageIndex(0);
+    setFailedImages({});
+  }, [product.id, galleryImages.length]);
+
+  // Auto-cycle angles smoothly on hover when multiple photos exist
+  useEffect(() => {
+    if (!isHovered || galleryImages.length <= 1) return;
+    const timer = window.setInterval(() => {
+      setActiveImageIndex((prev) => (prev + 1) % galleryImages.length);
+    }, 1400);
+    return () => window.clearInterval(timer);
+  }, [isHovered, galleryImages.length]);
 
   const quickWhatsAppUrl = buildWhatsAppUrl(
     whatsappNumber,
@@ -368,6 +423,17 @@ function ProductCard({
     window.setTimeout(() => setQuickOrderFeedback(false), 1500);
   }
 
+  function handleMouseEnter() {
+    setIsHovered(true);
+    if (galleryImages.length > 1) {
+      setActiveImageIndex((prev) => (prev + 1) % galleryImages.length);
+    }
+  }
+
+  function handleMouseLeave() {
+    setIsHovered(false);
+  }
+
   return (
     <article
       className={`group flex flex-col overflow-hidden rounded-3xl border border-[#0A0A0C]/10 bg-white shadow-xs transform transition-all duration-700 ease-out hover:-translate-y-2 hover:border-[#D4AF37]/60 hover:shadow-2xl hover:shadow-[#D4AF37]/20 ${
@@ -376,19 +442,34 @@ function ProductCard({
           : ""
       }`}
     >
-      {/* Image */}
-      <div className="relative aspect-[4/4.3] overflow-hidden bg-[#FAF9F6]">
-        <img
-          src={imgSrc}
-          alt={product.name}
-          onError={() => setImgSrc(HERO_IMAGE)}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-        />
+      {/* Multi-Image Carousel */}
+      <div
+        className="relative aspect-[4/4.3] overflow-hidden bg-[#FAF9F6]"
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+      >
+        {galleryImages.map((src, idx) => (
+          <img
+            key={`${product.id}-img-${idx}`}
+            src={failedImages[idx] ? HERO_IMAGE : src}
+            alt={`${product.name}${galleryImages.length > 1 ? ` - view ${idx + 1}` : ""}`}
+            onError={() =>
+              setFailedImages((prev) =>
+                prev[idx] ? prev : { ...prev, [idx]: true }
+              )
+            }
+            className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-out group-hover:scale-105 ${
+              idx === activeImageIndex
+                ? "z-10 opacity-100"
+                : "pointer-events-none z-0 opacity-0"
+            }`}
+          />
+        ))}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-[#D4AF37]/20 to-transparent opacity-0 transition-opacity duration-700 group-hover:opacity-100"
+          className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-tr from-transparent via-[#D4AF37]/20 to-transparent opacity-0 transition-opacity duration-700 group-hover:opacity-100"
         />
-        <div className="absolute top-3.5 left-3.5 flex flex-wrap gap-1.5">
+        <div className="absolute top-3.5 left-3.5 z-20 flex flex-wrap gap-1.5">
           {product.isNewArrival ? (
             <span
               style={{ color: primaryColor }}
@@ -406,6 +487,43 @@ function ProductCard({
             </span>
           ) : null}
         </div>
+
+        {/* Angle counter badge for multi-photo shoes */}
+        {galleryImages.length > 1 ? (
+          <span className="absolute top-3.5 right-3.5 z-20 rounded-full bg-[#0A0A0C]/70 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-[#F5E6B3] backdrop-blur-xs">
+            {activeImageIndex + 1}/{galleryImages.length}
+          </span>
+        ) : null}
+
+        {/* Interactive thumbnail dots */}
+        {galleryImages.length > 1 ? (
+          <div
+            className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#0A0A0C]/50 px-2.5 py-1.5 backdrop-blur-sm"
+            role="tablist"
+            aria-label={`${product.name} photos`}
+          >
+            {galleryImages.map((_, idx) => (
+              <button
+                key={`${product.id}-dot-${idx}`}
+                type="button"
+                role="tab"
+                aria-selected={idx === activeImageIndex}
+                aria-label={`Show photo ${idx + 1} of ${product.name}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setActiveImageIndex(idx);
+                }}
+                onMouseEnter={() => setActiveImageIndex(idx)}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  idx === activeImageIndex
+                    ? "w-5 bg-[#D4AF37] shadow-[0_0_8px_rgba(212,175,55,0.8)]"
+                    : "w-2 bg-white/75 hover:bg-white"
+                }`}
+              />
+            ))}
+          </div>
+        ) : null}
       </div>
 
       {/* Details */}
@@ -600,8 +718,9 @@ export default function HomePage() {
             ...(entry.data() as Omit<Product, "id">),
           }))
           .filter((product) => product.isActive !== false)
-          .sort((a, b) =>
-            (b.createdAt || "").localeCompare(a.createdAt || "")
+          .sort(
+            (a, b) =>
+              toTimestampMillis(b.createdAt) - toTimestampMillis(a.createdAt)
           );
 
         if (liveProducts.length > 0) {
@@ -670,21 +789,34 @@ export default function HomePage() {
     });
   }, [categories, products]);
 
+  // Ensure default category filter shows all shoes on initial storefront load
+  useEffect(() => {
+    setActiveCategory("all");
+  }, [setActiveCategory]);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: products.length };
+    for (const cat of displayCategories) {
+      counts[cat.slug] = products.filter((product) =>
+        matchesProductCategory(product, cat.slug)
+      ).length;
+    }
+    return counts;
+  }, [products, displayCategories]);
+
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    const cat = activeCategory.toLowerCase();
+    const cat = (activeCategory || "all").toLowerCase();
 
     return products.filter((product) => {
-      const catName = product.categoryName.toLowerCase();
-      const catId = product.categoryId.toLowerCase().replace(/^cat-/, "");
-      const matchesCategory =
-        cat === "all" || catName === cat || catId === cat;
+      const catName = (product.categoryName || "").toLowerCase();
+      const matchesCategory = matchesProductCategory(product, cat);
 
       const matchesSearch =
         !query ||
-        product.name.toLowerCase().includes(query) ||
+        (product.name || "").toLowerCase().includes(query) ||
         catName.includes(query) ||
-        product.description.toLowerCase().includes(query);
+        (product.description || "").toLowerCase().includes(query);
 
       return matchesCategory && matchesSearch;
     });
@@ -898,7 +1030,7 @@ export default function HomePage() {
                     : "border border-[#0A0A0C]/15 bg-white text-[#0A0A0C]/70 hover:border-[#D4AF37]"
                 }`}
               >
-                All
+                All ({categoryCounts.all ?? products.length})
               </button>
               {displayCategories.map((cat) => (
                 <button
@@ -911,7 +1043,7 @@ export default function HomePage() {
                       : "border border-[#0A0A0C]/15 bg-white text-[#0A0A0C]/70 hover:border-[#D4AF37]"
                   }`}
                 >
-                  {cat.name}
+                  {cat.name} ({categoryCounts[cat.slug] ?? 0})
                 </button>
               ))}
             </div>
