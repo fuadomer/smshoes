@@ -1,6 +1,10 @@
 "use client";
 
-import { getOrders, updateOrderStatus } from "@/lib/services/orders";
+import {
+  getOrders,
+  updateOrderStatus,
+  verifyOrderPayment,
+} from "@/lib/services/orders";
 import { buildWhatsAppUrl, formatPrice } from "@/lib/utils";
 import type { Order, OrderStatus, PaymentMethod } from "@/types";
 import {
@@ -148,6 +152,32 @@ export default function AdminOrdersPage() {
       showToast(`Order status updated to ${nextStatus}.`);
     } catch {
       showToast("Failed to update order status.");
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
+  async function handleVerifyPayment(order: Order) {
+    setUpdatingId(order.id);
+    try {
+      const paidAt = await verifyOrderPayment(order.id);
+      setOrders((prev) =>
+        prev.map((item) =>
+          item.id === order.id
+            ? { ...item, isPaid: true, status: "confirmed", paidAt }
+            : item
+        )
+      );
+      if (selectedOrder?.id === order.id) {
+        setSelectedOrder((prev) =>
+          prev ? { ...prev, isPaid: true, status: "confirmed", paidAt } : prev
+        );
+      }
+      showToast(
+        `Payment verified for #${order.orderNumber} (${order.customerName}).`
+      );
+    } catch {
+      showToast("Failed to verify payment.");
     } finally {
       setUpdatingId(null);
     }
@@ -407,10 +437,21 @@ export default function AdminOrdersPage() {
                       </td>
 
                       <td className="px-5 py-4">
-                        <span className="inline-flex rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A0A0C]">
-                          {PAYMENT_LABELS[order.paymentMethod] ||
-                            order.paymentMethod}
-                        </span>
+                        <div className="flex flex-col items-start gap-1">
+                          <span className="inline-flex rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A0A0C]">
+                            {PAYMENT_LABELS[order.paymentMethod] ||
+                              order.paymentMethod}
+                          </span>
+                          {order.isPaid ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                              ✓ Paid
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                              Pending Payment
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       <td className="px-5 py-4">
@@ -437,6 +478,16 @@ export default function AdminOrdersPage() {
 
                       <td className="px-5 py-4">
                         <div className="flex items-center justify-end gap-2">
+                          {!order.isPaid ? (
+                            <button
+                              type="button"
+                              disabled={updatingId === order.id}
+                              onClick={() => void handleVerifyPayment(order)}
+                              className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
+                            >
+                              ✔ Verify Payment
+                            </button>
+                          ) : null}
                           <button
                             type="button"
                             onClick={() => setSelectedOrder(order)}

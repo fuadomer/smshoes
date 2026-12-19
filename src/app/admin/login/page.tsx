@@ -1,8 +1,11 @@
 "use client";
 
 import { useAuth } from "@/components/admin/AuthProvider";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { auth } from "@/lib/firebase";
+import { getSiteSettings } from "@/lib/services/settings";
 import { cn } from "@/lib/utils";
+import type { LogoBgStyle } from "@/types";
 import {
   browserLocalPersistence,
   browserSessionPersistence,
@@ -38,22 +41,19 @@ function loginErrorMessage(error: unknown) {
   return "Login failed. Please try again.";
 }
 
-function BrandMark() {
-  const [failed, setFailed] = useState(false);
-  if (failed) {
-    return (
-      <span className="mx-auto grid h-20 w-20 place-items-center rounded-2xl border border-[#D4AF37]/40 bg-white/10 font-display text-2xl text-[#D4AF37]">
-        SM
-      </span>
-    );
-  }
+function BrandMark({
+  logoBgStyle,
+  logoCustomBg,
+}: {
+  logoBgStyle?: LogoBgStyle;
+  logoCustomBg?: string;
+}) {
   return (
-    <div className="relative mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-2 border-[#D4AF37] bg-gradient-to-br from-[#181820] via-[#0A0A0C] to-[#141418] p-2 shadow-lg shadow-[#D4AF37]/30 before:pointer-events-none before:absolute before:inset-0 before:bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.25)_0%,transparent_70%)]">
-      <img
-        src="/smshoes.png"
-        alt="SM SHOES"
-        onError={() => setFailed(true)}
-        className="relative z-10 h-full w-full object-contain"
+    <div className="flex justify-center">
+      <BrandLogo
+        logoBgStyle={logoBgStyle}
+        logoCustomBg={logoCustomBg}
+        size="lg"
       />
     </div>
   );
@@ -69,6 +69,8 @@ export default function AdminLoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [photoReady, setPhotoReady] = useState(true);
+  const [logoBgStyle, setLogoBgStyle] = useState<LogoBgStyle>("obsidian");
+  const [logoCustomBg, setLogoCustomBg] = useState("#0A0A0C");
 
   useEffect(() => {
     const saved = window.localStorage.getItem(REMEMBER_KEY);
@@ -76,6 +78,12 @@ export default function AdminLoginPage() {
       setEmail(saved);
       setRemember(true);
     }
+    getSiteSettings()
+      .then((s) => {
+        if (s.logoBgStyle) setLogoBgStyle(s.logoBgStyle);
+        if (s.logoCustomBg) setLogoCustomBg(s.logoCustomBg);
+      })
+      .catch(() => {});
   }, []);
 
   async function onSubmit(event: FormEvent) {
@@ -124,7 +132,7 @@ export default function AdminLoginPage() {
           onSubmit={onSubmit}
           className="w-full max-w-md rounded-3xl border border-white/25 bg-white/10 p-8 shadow-2xl backdrop-blur-xl"
         >
-          <BrandMark />
+          <BrandMark logoBgStyle={logoBgStyle} logoCustomBg={logoCustomBg} />
           <h1 className="mt-5 text-center font-display text-4xl text-white">
             Admin Login
           </h1>

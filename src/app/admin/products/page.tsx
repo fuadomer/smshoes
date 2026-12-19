@@ -70,7 +70,7 @@ interface ShoeFormState {
   description: string;
   sizes: string[];
   colors: ProductColor[];
-  imageUrl: string;
+  images: string[];
   isFeatured: boolean;
   isNewArrival: boolean;
   inStock: boolean;
@@ -85,7 +85,7 @@ const EMPTY_FORM: ShoeFormState = {
   description: "",
   sizes: ["37", "38", "39", "40"],
   colors: [COLOR_OPTIONS[0]],
-  imageUrl: "",
+  images: [],
   isFeatured: true,
   isNewArrival: true,
   inStock: true,
@@ -106,6 +106,7 @@ export default function AdminProductsPage() {
   const [uploading, setUploading] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [urlInput, setUrlInput] = useState("");
   const [formError, setFormError] = useState("");
 
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
@@ -196,7 +197,7 @@ export default function AdminProductsPage() {
       sizes: product.sizes.length > 0 ? product.sizes : ["37", "38", "39", "40"],
       colors:
         product.colors.length > 0 ? product.colors : [COLOR_OPTIONS[0]],
-      imageUrl: product.images[0] || "",
+      images: product.images.filter(Boolean),
       isFeatured: product.isFeatured,
       isNewArrival: product.isNewArrival,
       inStock: product.stock > 0 && product.isActive,
@@ -249,13 +250,24 @@ export default function AdminProductsPage() {
     });
   }
 
-  async function handleFileUpload(file: File) {
+  async function handleFilesUpload(fileList: FileList | File[]) {
+    const files = Array.from(fileList);
+    if (files.length === 0) return;
     setFormError("");
     setUploading(true);
     try {
-      const secureUrl = await uploadImageToCloudinary(file, "smshoes/products");
-      setForm((prev) => ({ ...prev, imageUrl: secureUrl }));
-      showToast("Image uploaded to Cloudinary.");
+      const uploadedUrls = await Promise.all(
+        files.map((file) => uploadImageToCloudinary(file, "smshoes/products"))
+      );
+      setForm((prev) => ({
+        ...prev,
+        images: [...prev.images, ...uploadedUrls],
+      }));
+      showToast(
+        `${uploadedUrls.length} ${
+          uploadedUrls.length === 1 ? "image" : "images"
+        } uploaded to Cloudinary.`
+      );
     } catch (caught) {
       setFormError(
         caught instanceof Error ? caught.message : "Image upload failed."
@@ -265,17 +277,38 @@ export default function AdminProductsPage() {
     }
   }
 
+  function setPrimaryImage(index: number) {
+    setForm((prev) => {
+      if (index <= 0 || index >= prev.images.length) return prev;
+      const target = prev.images[index];
+      const rest = prev.images.filter((_, idx) => idx !== index);
+      return { ...prev, images: [target, ...rest] };
+    });
+  }
+
+  function removeFormImage(index: number) {
+    setForm((prev) => ({
+      ...prev,
+      images: prev.images.filter((_, idx) => idx !== index),
+    }));
+  }
+
+  function addUrlImage() {
+    const trimmed = urlInput.trim();
+    if (!trimmed) return;
+    setForm((prev) => ({ ...prev, images: [...prev.images, trimmed] }));
+    setUrlInput("");
+  }
+
   function handleDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
     setDragActive(false);
-    const file = event.dataTransfer.files?.[0];
-    if (file) {
-      void handleFileUpload(file);
+    if (event.dataTransfer.files?.length) {
+      void handleFilesUpload(event.dataTransfer.files);
     }
   }
 
-  async function handleSave(event: FormEvent) {
-    event.preventDefault();
+  async function saveProductRecord(keepOpenForNext: boolean) {
     setFormError("");
 
     const numericPrice = Number(form.price);
@@ -320,7 +353,7 @@ export default function AdminProductsPage() {
       currency: "ETB",
       categoryId: categoryObj.id,
       categoryName: categoryObj.name,
-      images: form.imageUrl.trim() ? [form.imageUrl.trim()] : [],
+      images: form.images,
       sizes: form.sizes,
       colors: form.colors.length > 0 ? form.colors : [COLOR_OPTIONS[0]],
       stock: numericStock,
@@ -339,7 +372,13 @@ export default function AdminProductsPage() {
         await createProduct(payload);
         showToast(`Added "${payload.name}" to catalog.`);
       }
-      setModalOpen(false);
+      if (keepOpenForNext) {
+        setEditingProduct(null);
+        setForm({ ...EMPTY_FORM, categoryName: form.categoryName });
+        setUrlInput("");
+      } else {
+        setModalOpen(false);
+      }
       await loadProducts();
     } catch (caught) {
       setFormError(
@@ -348,6 +387,11 @@ export default function AdminProductsPage() {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleSave(event: FormEvent) {
+    event.preventDefault();
+    await saveProductRecord(false);
   }
 
   async function confirmDelete() {
@@ -840,10 +884,10 @@ export default function AdminProductsPage() {
                 </div>
               </div>
 
-              {/* Image Upload Zone */}
+              {/* Multi-Image Upload Zone */}
               <div>
                 <span className="text-xs font-semibold text-slate-700">
-                  Product Image (Cloudinary)
+                  Product Images (Multi-Angle Cloudinary Upload)
                 </span>
                 <div
                   onDragOver={(e) => {
@@ -862,10 +906,12 @@ export default function AdminProductsPage() {
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/png,image/jpeg,image/webp"
+                    multiple
+                    accept="image/*"
                     onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) void handleFileUpload(file);
+                      if (e.target.files?.length) {
+                        void handleFilesUpload(e.target.files);
+                      }
                     }}
                     className="hidden"
                   />
@@ -877,50 +923,78 @@ export default function AdminProductsPage() {
                         className="animate-spin text-[#D4AF37]"
                       />
                       <p className="mt-2 text-xs font-semibold text-slate-600">
-                        Uploading to Cloudinary...
+                        Uploading images to Cloudinary...
                       </p>
-                    </div>
-                  ) : form.imageUrl ? (
-                    <div className="flex items-center gap-4">
-                      <img
-                        src={form.imageUrl}
-                        alt="Uploaded preview"
-                        className="h-20 w-20 rounded-xl object-cover shadow-xs"
-                      />
-                      <div className="text-left">
-                        <p className="text-xs font-semibold text-emerald-700">
-                          HTTPS Image Ready
-                        </p>
-                        <p className="mt-0.5 max-w-xs truncate text-[11px] text-slate-500">
-                          {form.imageUrl}
-                        </p>
-                        <p className="mt-1 text-[11px] font-medium text-[#D4AF37]">
-                          Click or drop to replace
-                        </p>
-                      </div>
                     </div>
                   ) : (
                     <>
                       <ImagePlus size={26} className="text-[#D4AF37]" />
                       <p className="mt-2 text-xs font-semibold text-slate-700">
-                        Drag &amp; drop shoe photo here, or click to browse
+                        Drag &amp; drop multiple shoe photos here, or click to
+                        browse
                       </p>
                       <p className="mt-0.5 text-[11px] text-slate-400">
-                        JPEG, PNG, or WebP up to 5MB
+                        Select multiple angles at once (JPEG, PNG, WebP up to
+                        5MB each)
                       </p>
                     </>
                   )}
                 </div>
 
-                <input
-                  type="url"
-                  value={form.imageUrl}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, imageUrl: e.target.value }))
-                  }
-                  placeholder="Or paste HTTPS image URL directly"
-                  className="mt-2 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs outline-none focus:border-[#D4AF37]"
-                />
+                {form.images.length > 0 ? (
+                  <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {form.images.map((url, idx) => (
+                      <div
+                        key={`${url}-${idx}`}
+                        className="group relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50"
+                      >
+                        <img
+                          src={url}
+                          alt={`Shoe angle ${idx + 1}`}
+                          className="h-24 w-full object-cover"
+                        />
+                        {idx === 0 ? (
+                          <span className="absolute top-1.5 left-1.5 rounded-full bg-[#0A0A0C]/90 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#D4AF37]">
+                            Primary Cover
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setPrimaryImage(idx)}
+                            className="absolute top-1.5 left-1.5 rounded-full bg-white/95 px-2 py-0.5 text-[9px] font-semibold text-[#0A0A0C] shadow-xs hover:bg-[#D4AF37]"
+                          >
+                            Set Cover
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => removeFormImage(idx)}
+                          aria-label="Delete image"
+                          className="absolute top-1.5 right-1.5 grid h-6 w-6 place-items-center rounded-full bg-rose-600/90 text-white shadow-xs hover:bg-rose-700"
+                        >
+                          <Trash2 size={11} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+
+                <div className="mt-2 flex gap-2">
+                  <input
+                    type="url"
+                    value={urlInput}
+                    onChange={(e) => setUrlInput(e.target.value)}
+                    placeholder="Or paste HTTPS image URL and click Add"
+                    className="flex-1 rounded-xl border border-slate-200 px-3.5 py-2 text-xs outline-none focus:border-[#D4AF37]"
+                  />
+                  <button
+                    type="button"
+                    onClick={addUrlImage}
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-[#D4AF37]"
+                  >
+                    Add URL
+                  </button>
+                </div>
               </div>
 
               {/* Toggles */}
@@ -964,13 +1038,21 @@ export default function AdminProductsPage() {
                 </p>
               ) : null}
 
-              <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+              <div className="flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-4">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
                   className="rounded-full border border-slate-200 px-5 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
                 >
                   Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={saving || uploading}
+                  onClick={() => void saveProductRecord(true)}
+                  className="inline-flex items-center gap-2 rounded-full border-2 border-[#D4AF37] bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#0A0A0C] transition-colors hover:bg-[#D4AF37]/10 disabled:opacity-60"
+                >
+                  Save &amp; Add Another Shoe
                 </button>
                 <button
                   type="submit"

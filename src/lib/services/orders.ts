@@ -70,3 +70,15 @@ export async function updateOrderStatus(
     updatedAt: new Date().toISOString(),
   });
 }
+
+export async function verifyOrderPayment(id: string): Promise<string> {
+  const firestore = requireDb();
+  const timestamp = new Date().toISOString();
+  await updateDoc(doc(firestore, COLLECTION, id), {
+    isPaid: true,
+    status: "confirmed",
+    paidAt: timestamp,
+    updatedAt: timestamp,
+  });
+  return timestamp;
+}

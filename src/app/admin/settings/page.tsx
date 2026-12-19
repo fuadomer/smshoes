@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { uploadImageToCloudinary } from "@/lib/cloudinary";
 import {
   DEFAULT_SITE_SETTINGS,
@@ -8,6 +9,7 @@ import {
 } from "@/lib/services/settings";
 import type {
   DeliveryHubItem,
+  LogoBgStyle,
   PaymentMethod,
   SiteSettings,
   TestimonialItem,
@@ -966,6 +968,111 @@ export default function AdminSettingsPage() {
                   />
                 </label>
               </div>
+            </section>
+
+            {/* Logo Frame & Background Manager */}
+            <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-display text-2xl font-semibold text-[#0A0A0C]">
+                    Logo Frame &amp; Background
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Customize the SM SHOES logo container across Storefront
+                    Header, Footer, Admin Sidebar &amp; Login.
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-slate-100 p-3">
+                  <BrandLogo
+                    logoBgStyle={settings.logoBgStyle ?? "obsidian"}
+                    logoCustomBg={settings.logoCustomBg ?? "#0A0A0C"}
+                    size="md"
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                {(
+                  [
+                    {
+                      id: "obsidian",
+                      label: "Dark Obsidian Tile",
+                      desc: "#0A0A0C + Gold border",
+                    },
+                    {
+                      id: "glass",
+                      label: "Crystal Glass Tile",
+                      desc: "Frosted translucent",
+                    },
+                    {
+                      id: "white",
+                      label: "Pure White Tile",
+                      desc: "#FFFFFF + Gold shadow",
+                    },
+                    {
+                      id: "transparent",
+                      label: "Transparent",
+                      desc: "Natural, zero box",
+                    },
+                    {
+                      id: "custom",
+                      label: "Custom Color",
+                      desc: "Pick any tile color",
+                    },
+                  ] as const
+                ).map((opt) => {
+                  const selected =
+                    (settings.logoBgStyle ?? "obsidian") === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() =>
+                        setSettings((prev) => ({
+                          ...prev,
+                          logoBgStyle: opt.id as LogoBgStyle,
+                        }))
+                      }
+                      className={`rounded-2xl border p-3.5 text-left transition-all ${
+                        selected
+                          ? "border-[#D4AF37] bg-[#FAF9F6] ring-2 ring-[#D4AF37]/30"
+                          : "border-slate-200 bg-white hover:border-[#D4AF37]/50"
+                      }`}
+                    >
+                      <p className="text-xs font-semibold text-[#0A0A0C]">
+                        {opt.label}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-slate-500">
+                        {opt.desc}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {(settings.logoBgStyle ?? "obsidian") === "custom" ? (
+                <label className="flex max-w-xs items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+                  <div>
+                    <span className="block text-xs font-semibold text-slate-700">
+                      Custom Logo Background
+                    </span>
+                    <span className="font-mono text-xs text-slate-500">
+                      {settings.logoCustomBg || "#0A0A0C"}
+                    </span>
+                  </div>
+                  <input
+                    type="color"
+                    value={settings.logoCustomBg || "#0A0A0C"}
+                    onChange={(e) =>
+                      setSettings((prev) => ({
+                        ...prev,
+                        logoCustomBg: e.target.value,
+                      }))
+                    }
+                    className="h-9 w-12 cursor-pointer rounded-lg border border-slate-200 bg-white p-0.5"
+                  />
+                </label>
+              ) : null}
             </section>
 
             <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs space-y-4">

@@ -42,7 +42,9 @@ const paymentAccounts: PaymentAccount[] = [
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   brandName: "SM SHOES",
   tagline: "Luxury women's footwear",
-  logoUrl: "/logo.png",
+  logoUrl: "/smshoes.png",
+  logoBgStyle: "obsidian",
+  logoCustomBg: "#0A0A0C",
   whatsappNumber: "",
   phone: "",
   email: "",

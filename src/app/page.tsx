@@ -3,6 +3,7 @@
 import { CartDrawer } from "@/components/store/CartDrawer";
 import { useCart } from "@/components/store/CartProvider";
 import { Header } from "@/components/store/Header";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { db } from "@/lib/firebase";
 import { DEFAULT_SITE_SETTINGS, SETTINGS_DOC_ID } from "@/lib/services/settings";
 import { buildWhatsAppUrl, formatPrice } from "@/lib/utils";
@@ -1206,10 +1207,10 @@ function Footer({ settings }: { settings?: SiteSettings }) {
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
           <div className="flex items-center gap-3">
-            <img
-              src="/smshoes.png"
-              alt="SM SHOES"
-              className="h-12 w-auto object-contain filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] drop-shadow-[0_0_1px_#D4AF37] contrast-150 brightness-75 transition-all hover:scale-105"
+            <BrandLogo
+              logoBgStyle={settings?.logoBgStyle}
+              logoCustomBg={settings?.logoCustomBg}
+              size="sm"
             />
             <div>
               <p className="font-display text-lg font-semibold tracking-wider text-[#FAF9F6]">

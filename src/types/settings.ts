@@ -99,11 +99,20 @@ export interface ThemeSettings {
   textColor: string;
 }
 
+export type LogoBgStyle =
+  | "obsidian"
+  | "glass"
+  | "white"
+  | "transparent"
+  | "custom";
+
 /** Storefront copy and commerce rules. Every customer-facing string lives here. */
 export interface SiteSettings {
   brandName: string;
   tagline: string;
   logoUrl: string;
+  logoBgStyle?: LogoBgStyle;
+  logoCustomBg?: string;
   whatsappNumber: string;
   phone: string;
   email: string;

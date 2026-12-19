@@ -33,6 +33,8 @@ export interface Order {
   paymentMethod: PaymentMethod;
   paymentReference: string;
   paymentProofUrl: string;
+  isPaid?: boolean;
+  paidAt?: string;
   status: OrderStatus;
   createdAt: string;
   updatedAt: string;

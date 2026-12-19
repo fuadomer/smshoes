@@ -7,6 +7,7 @@ export type {
   ContactContent,
   DeliveryHubItem,
   HeroContent,
+  LogoBgStyle,
   PaymentAccount,
   PromoBanner,
   SeoSettings,

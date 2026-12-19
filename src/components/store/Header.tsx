@@ -1,6 +1,7 @@
 "use client";
 
 import { useCart } from "@/components/store/CartProvider";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import type { SiteSettings } from "@/types";
 import { Menu, Search, ShoppingBag, X } from "lucide-react";
 import Link from "next/link";
@@ -88,10 +89,10 @@ export function Header({ settings }: { settings?: SiteSettings }) {
               onClick={() => setActiveCategory("all")}
               className="flex items-center gap-3"
             >
-              <img
-                src="/smshoes.png"
-                alt="SM SHOES"
-                className="h-12 w-auto object-contain filter drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)] drop-shadow-[0_0_1px_#D4AF37] contrast-150 brightness-75 transition-all hover:scale-105"
+              <BrandLogo
+                logoBgStyle={settings?.logoBgStyle}
+                logoCustomBg={settings?.logoCustomBg}
+                size="md"
               />
               <div className="leading-none">
                 <span className="font-display text-xl font-semibold tracking-wider text-[#0A0A0C] sm:text-2xl">

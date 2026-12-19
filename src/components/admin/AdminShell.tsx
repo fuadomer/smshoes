@@ -1,9 +1,13 @@
 "use client";
 
 import { useAuth } from "@/components/admin/AuthProvider";
+import { BrandLogo } from "@/components/ui/BrandLogo";
+import { db } from "@/lib/firebase";
 import { getOrders } from "@/lib/services/orders";
+import { SETTINGS_DOC_ID } from "@/lib/services/settings";
 import { cn } from "@/lib/utils";
-import type { Order } from "@/types";
+import type { LogoBgStyle, Order, SiteSettings } from "@/types";
+import { doc, onSnapshot } from "firebase/firestore";
 import {
   Bell,
   ChevronDown,
@@ -57,26 +61,19 @@ const NAV = [
   },
 ] as const;
 
-function LogoMark() {
-  const [failed, setFailed] = useState(false);
-
-  if (failed) {
-    return (
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#D4AF37] font-display text-lg text-[#0A0A0C]">
-        SM
-      </span>
-    );
-  }
-
+function LogoMark({
+  logoBgStyle,
+  logoCustomBg,
+}: {
+  logoBgStyle?: LogoBgStyle;
+  logoCustomBg?: string;
+}) {
   return (
-    <div className="flex shrink-0 items-center justify-center rounded-xl border border-[#D4AF37]/50 bg-[#0A0A0C] px-2.5 py-1.5 shadow-md">
-      <img
-        src="/smshoes.png"
-        alt="SM SHOES"
-        onError={() => setFailed(true)}
-        className="h-9 w-auto object-contain brightness-125 contrast-125"
-      />
-    </div>
+    <BrandLogo
+      logoBgStyle={logoBgStyle}
+      logoCustomBg={logoCustomBg}
+      size="sm"
+    />
   );
 }
 
@@ -88,6 +85,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState<Order[]>([]);
   const [notesOpen, setNotesOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [logoBgStyle, setLogoBgStyle] = useState<LogoBgStyle>("obsidian");
+  const [logoCustomBg, setLogoCustomBg] = useState("#0A0A0C");
   const [query, setQuery] = useState("");
   const searchContextValue = useMemo(() => ({ query, setQuery }), [query]);
 
@@ -108,6 +107,20 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   useEffect(() => {
+    if (!db) return;
+    return onSnapshot(
+      doc(db, "siteSettings", SETTINGS_DOC_ID),
+      (snapshot) => {
+        if (!snapshot.exists()) return;
+        const data = snapshot.data() as Partial<SiteSettings>;
+        if (data.logoBgStyle) setLogoBgStyle(data.logoBgStyle);
+        if (data.logoCustomBg) setLogoCustomBg(data.logoCustomBg);
+      },
+      () => {}
+    );
+  }, []);
+
+  useEffect(() => {
     setOpen(false);
     setNotesOpen(false);
     setProfileOpen(false);
@@ -122,7 +135,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const sidebar = (
     <div className="flex h-full flex-col bg-white">
       <div className="flex items-center gap-3 px-5 py-5">
-        <LogoMark />
+        <LogoMark logoBgStyle={logoBgStyle} logoCustomBg={logoCustomBg} />
         <div className="min-w-0">
           <p className="truncate font-display text-xl leading-none text-[#0A0A0C]">
             SM SHOES
