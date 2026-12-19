@@ -11,13 +11,11 @@ import {
   CheckCircle2,
   Clock,
   FileText,
-  Gem,
   Loader2,
   MessageCircle,
   Package,
   Printer,
   RefreshCw,
-  ShieldCheck,
   ShoppingBag,
   Truck,
   Wallet,
@@ -214,7 +212,7 @@ export default function AdminOrdersPage() {
         );
       }
       showToast(
-        `Lacagta waa la helay • Payment verified for #${order.orderNumber}!`
+        `Payment verified for #${order.orderNumber} • Paid (${PAYMENT_LABELS[order.paymentMethod] || order.paymentMethod})`
       );
       window.setTimeout(() => {
         setJustVerifiedId((curr) => (curr === order.id ? null : curr));
@@ -255,6 +253,35 @@ export default function AdminOrdersPage() {
 
   return (
     <div className="space-y-6">
+      <style>{`
+        @media print {
+          @page {
+            size: A4;
+            margin: 14mm;
+          }
+          body * {
+            visibility: hidden !important;
+          }
+          #sm-invoice-print,
+          #sm-invoice-print * {
+            visibility: visible !important;
+          }
+          #sm-invoice-print {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100% !important;
+            max-width: none !important;
+            max-height: none !important;
+            overflow: visible !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            background: #ffffff !important;
+            padding: 0 !important;
+            margin: 0 !important;
+          }
+        }
+      `}</style>
       {toast ? (
         <div className="fixed right-6 bottom-6 z-50 flex items-center gap-2 rounded-2xl border border-[#D4AF37]/40 bg-[#0A0A0C] px-4 py-3 text-xs font-semibold text-[#FAF9F6] shadow-xl print:hidden">
           <CheckCircle2 size={16} className="text-[#D4AF37]" />
@@ -491,31 +518,41 @@ export default function AdminOrdersPage() {
                         {formatPrice(order.total, "ETB")}
                       </td>
 
-                      <td className="px-5 py-4">
-                        <div className="flex flex-col items-start gap-1.5">
-                          <span className="inline-flex items-center gap-1 rounded-full border border-[#D4AF37]/45 bg-[#D4AF37]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#0A0A0C]">
-                            <Wallet size={11} className="text-[#B89328]" />
-                            {PAYMENT_LABELS[order.paymentMethod] ||
-                              order.paymentMethod}
+                      <td className="px-5 py-3.5">
+                        {order.isPaid ? (
+                          <span
+                            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-semibold tracking-wide text-emerald-700 transition-all duration-300 ${
+                              justVerifiedId === order.id
+                                ? "scale-105 ring-2 ring-emerald-300/70"
+                                : ""
+                            }`}
+                          >
+                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                            <span>Paid</span>
+                            <span className="text-emerald-300">•</span>
+                            <span className="font-medium text-emerald-800">
+                              {PAYMENT_LABELS[order.paymentMethod] ||
+                                order.paymentMethod}
+                            </span>
                           </span>
-                          {order.isPaid ? (
-                            <span
-                              className={`inline-flex items-center gap-1.5 rounded-full border border-emerald-400/60 bg-gradient-to-r from-emerald-500 via-emerald-600 to-teal-600 px-3 py-1 text-[11px] font-bold text-white shadow-[0_0_16px_rgba(16,185,129,0.45)] transition-all duration-500 ${
-                                justVerifiedId === order.id
-                                  ? "scale-105 ring-2 ring-[#D4AF37]/70"
-                                  : ""
-                              }`}
+                        ) : (
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={updatingId === order.id}
+                              onClick={() => void handleVerifyPayment(order)}
+                              title={`Verify ${PAYMENT_LABELS[order.paymentMethod] || order.paymentMethod} payment`}
+                              className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 transition-all hover:border-emerald-600 hover:bg-emerald-600 hover:text-white hover:shadow-[0_0_12px_rgba(16,185,129,0.35)] active:scale-95 disabled:opacity-60"
                             >
-                              <Gem size={12} className="shrink-0 text-[#F5E6B3]" />
-                              <span>Lacagta waa la Helay • Paid ✓</span>
+                              <Zap size={11} className="shrink-0" />
+                              <span>Verify</span>
+                            </button>
+                            <span className="text-[11px] font-medium text-slate-400">
+                              {PAYMENT_LABELS[order.paymentMethod] ||
+                                order.paymentMethod}
                             </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-semibold text-amber-700">
-                              <Clock size={10} />
-                              Pending Payment
-                            </span>
-                          )}
-                        </div>
+                          </div>
+                        )}
                       </td>
 
                       <td className="px-5 py-4">
@@ -540,40 +577,26 @@ export default function AdminOrdersPage() {
                         </select>
                       </td>
 
-                      <td className="px-5 py-4">
+                      <td className="px-5 py-3.5">
                         <div className="flex items-center justify-end gap-2">
-                          {!order.isPaid ? (
-                            <button
-                              type="button"
-                              disabled={updatingId === order.id}
-                              onClick={() => void handleVerifyPayment(order)}
-                              className="group/verify relative inline-flex animate-pulse items-center gap-1.5 overflow-hidden rounded-full border border-[#D4AF37]/70 bg-gradient-to-r from-[#0A0A0C] via-[#17211d] to-emerald-800 px-3.5 py-1.5 text-[11px] font-bold tracking-wide text-[#F5E6B3] shadow-[0_0_16px_rgba(212,175,55,0.35)] transition-all duration-300 hover:animate-none hover:scale-[1.03] hover:border-emerald-300 hover:from-emerald-600 hover:via-emerald-500 hover:to-[#D4AF37] hover:text-[#0A0A0C] hover:shadow-[0_0_24px_rgba(16,185,129,0.55),0_0_14px_rgba(212,175,55,0.45)] active:scale-95 disabled:opacity-60"
-                            >
-                              <Zap
-                                size={12}
-                                className="shrink-0 text-[#D4AF37] transition-colors group-hover/verify:text-[#0A0A0C]"
-                              />
-                              <span className="whitespace-nowrap">
-                                Xaqiiji Lacagta (Verify Payment)
-                              </span>
-                            </button>
-                          ) : null}
                           <button
                             type="button"
                             onClick={() => setSelectedOrder(order)}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0A0A0C] transition-colors hover:border-[#D4AF37]"
+                            title="View Invoice"
+                            aria-label="View Invoice"
+                            className="rounded-xl border border-slate-200 bg-slate-50 p-2 text-slate-700 transition-all hover:bg-slate-100 hover:text-[#0A0A0C]"
                           >
-                            <FileText size={13} className="text-[#D4AF37]" />
-                            Invoice
+                            <FileText size={15} />
                           </button>
                           <a
                             href={whatsappUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#0A0A0C] px-3 py-1.5 text-xs font-semibold text-[#D4AF37] transition-colors hover:bg-[#1a1a20]"
+                            title="Chat Customer"
+                            aria-label="Chat Customer"
+                            className="rounded-xl border border-[#25D366]/30 bg-[#25D366]/10 p-2 text-[#25D366] transition-all hover:bg-[#25D366] hover:text-white"
                           >
-                            <MessageCircle size={13} />
-                            WhatsApp
+                            <MessageCircle size={15} />
                           </a>
                         </div>
                       </td>
@@ -593,28 +616,53 @@ export default function AdminOrdersPage() {
           role="dialog"
           aria-modal="true"
         >
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-[#D4AF37]/30 bg-white p-6 shadow-2xl print:max-h-none print:border-0 print:shadow-none">
-            <div className="flex items-start justify-between border-b border-slate-200 pb-4">
+          <div
+            id="sm-invoice-print"
+            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-slate-200/90 bg-white p-6 shadow-2xl sm:p-8 print:max-h-none print:rounded-none print:border-0 print:p-0 print:shadow-none"
+          >
+            {/* High-Fashion Receipt Header */}
+            <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-start">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
-                  SM SHOES • Official Invoice
+                <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#D4AF37]">
+                  SM SHOES • Official Receipt
                 </p>
                 <h2 className="mt-1 font-display text-3xl font-semibold text-[#0A0A0C]">
                   Order #{selectedOrder.orderNumber}
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="mt-0.5 text-xs text-slate-500">
                   {selectedOrder.createdAt
                     ? new Date(selectedOrder.createdAt).toLocaleString()
                     : ""}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedOrder(null)}
-                className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 text-slate-500 hover:text-[#0A0A0C] print:hidden"
-              >
-                <X size={18} />
-              </button>
+
+              <div className="flex items-start gap-2.5">
+                {selectedOrder.isPaid ? (
+                  <div className="inline-flex items-center gap-1.5 rounded-md border border-emerald-300/90 bg-emerald-50/70 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-800">
+                    <CheckCircle2 size={13} className="shrink-0 text-emerald-600" />
+                    <span>SM SHOES • OFFICIALLY VERIFIED • PAID</span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={updatingId === selectedOrder.id}
+                    onClick={() => void handleVerifyPayment(selectedOrder)}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 transition-all hover:border-emerald-600 hover:bg-emerald-600 hover:text-white active:scale-95 disabled:opacity-60 print:hidden"
+                  >
+                    <Zap size={11} className="shrink-0" />
+                    Verify
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrder(null)}
+                  title="Close"
+                  aria-label="Close invoice modal"
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50 hover:text-[#0A0A0C] print:hidden"
+                >
+                  <X size={16} />
+                </button>
+              </div>
             </div>
 
             {/* Customer & Payment Details */}
@@ -653,59 +701,25 @@ export default function AdminOrdersPage() {
                   </p>
                 ) : null}
                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                  <p className="inline-block rounded-full border border-[#D4AF37]/40 bg-white px-3 py-0.5 text-xs font-semibold capitalize text-[#0A0A0C]">
+                  <span className="inline-block rounded-full border border-slate-200 bg-white px-3 py-0.5 text-xs font-semibold capitalize text-[#0A0A0C]">
                     Status: {selectedOrder.status}
-                  </p>
+                  </span>
                   {selectedOrder.isPaid ? (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/60 bg-gradient-to-r from-emerald-500 to-teal-600 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-[0_0_14px_rgba(16,185,129,0.4)]">
-                      <Gem size={11} className="text-[#F5E6B3]" />
-                      Lacagta waa la Helay • Paid ✓
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      Paid
+                      {selectedOrder.paidAt
+                        ? ` • ${new Date(selectedOrder.paidAt).toLocaleDateString()}`
+                        : ""}
                     </span>
-                  ) : null}
+                  ) : (
+                    <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-700">
+                      Unpaid
+                    </span>
+                  )}
                 </div>
-                {!selectedOrder.isPaid ? (
-                  <button
-                    type="button"
-                    disabled={updatingId === selectedOrder.id}
-                    onClick={() => void handleVerifyPayment(selectedOrder)}
-                    className="mt-2.5 inline-flex animate-pulse items-center gap-1.5 rounded-full border border-[#D4AF37]/70 bg-gradient-to-r from-[#0A0A0C] via-[#17211d] to-emerald-800 px-3.5 py-1.5 text-[11px] font-bold text-[#F5E6B3] shadow-[0_0_16px_rgba(212,175,55,0.35)] transition-all duration-300 hover:animate-none hover:scale-[1.03] hover:from-emerald-600 hover:to-[#D4AF37] hover:text-[#0A0A0C] hover:shadow-[0_0_24px_rgba(16,185,129,0.55)] active:scale-95 print:hidden"
-                  >
-                    <Zap size={12} className="shrink-0" />
-                    Xaqiiji Lacagta (Verify Payment)
-                  </button>
-                ) : null}
               </div>
             </div>
-
-            {/* Official Digital Verification Seal */}
-            {selectedOrder.isPaid ? (
-              <div className="relative mt-5 overflow-hidden rounded-2xl border-2 border-emerald-500/70 bg-gradient-to-r from-emerald-50 via-white to-emerald-50/80 p-4 shadow-[0_0_24px_rgba(16,185,129,0.18)]">
-                <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left">
-                  <div className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full border-2 border-dashed border-emerald-600 bg-emerald-600/10 text-emerald-700 shadow-inner">
-                    <ShieldCheck size={28} strokeWidth={2.2} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.2em] text-emerald-800">
-                      <CheckCircle2 size={14} className="text-emerald-600" />
-                      OFFICIALLY VERIFIED &amp; RECEIVED - SM SHOES ATELIER
-                    </p>
-                    <p className="mt-1 text-xs font-medium text-emerald-700/90">
-                      Payment confirmed via{" "}
-                      <span className="font-bold text-emerald-900">
-                        {PAYMENT_LABELS[selectedOrder.paymentMethod] ||
-                          selectedOrder.paymentMethod}
-                      </span>
-                      {selectedOrder.paidAt
-                        ? ` on ${new Date(selectedOrder.paidAt).toLocaleString()}`
-                        : ""}
-                    </p>
-                  </div>
-                  <span className="rounded-full border border-emerald-500/40 bg-emerald-600 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white shadow-xs">
-                    PAID ✓
-                  </span>
-                </div>
-              </div>
-            ) : null}
 
             {/* Items Table */}
             <div className="mt-5 overflow-hidden rounded-2xl border border-slate-200">
@@ -787,21 +801,21 @@ export default function AdminOrdersPage() {
               </div>
             </div>
 
-            <div className="mt-5 flex justify-end gap-3 print:hidden">
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-[#0A0A0C] hover:border-[#D4AF37]"
-              >
-                <Printer size={14} />
-                Print Invoice / Receipt
-              </button>
+            <div className="mt-5 flex items-center justify-end gap-2.5 print:hidden">
               <button
                 type="button"
                 onClick={() => setSelectedOrder(null)}
-                className="rounded-full bg-[#D4AF37] px-5 py-2.5 text-xs font-semibold text-[#0A0A0C]"
+                className="rounded-full border border-slate-200 bg-white px-5 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50"
               >
-                Done
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-2 rounded-full bg-[#D4AF37] px-5 py-2.5 text-xs font-semibold text-[#0A0A0C] shadow-xs transition-all hover:bg-[#b89328] hover:text-white active:scale-95"
+              >
+                <Printer size={14} />
+                Print Invoice
               </button>
             </div>
           </div>
