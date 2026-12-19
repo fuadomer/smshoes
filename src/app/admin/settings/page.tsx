@@ -893,6 +893,109 @@ export default function AdminSettingsPage() {
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#D4AF37]"
                   />
                 </label>
+              </div>
+
+              {/* Logo Frame & Background Manager */}
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold text-slate-800">
+                      Logo Frame &amp; Background
+                    </p>
+                    <p className="text-[11px] text-slate-500">
+                      Applies across Storefront Header, Footer, Admin Sidebar
+                      &amp; Login.
+                    </p>
+                  </div>
+                  <BrandLogo
+                    logoBgStyle={settings.logoBgStyle ?? "obsidian"}
+                    logoCustomBg={settings.logoCustomBg ?? "#0A0A0C"}
+                    size="sm"
+                  />
+                </div>
+
+                <div className="grid gap-2.5 sm:grid-cols-5">
+                  {(
+                    [
+                      {
+                        id: "obsidian",
+                        label: "Dark Obsidian Tile",
+                        hint: "#0A0A0C + Gold",
+                      },
+                      {
+                        id: "glass",
+                        label: "Crystal Glass Tile",
+                        hint: "Frosted + Gold",
+                      },
+                      {
+                        id: "white",
+                        label: "Pure White Tile",
+                        hint: "#FFFFFF + Gold",
+                      },
+                      {
+                        id: "transparent",
+                        label: "Transparent",
+                        hint: "No box",
+                      },
+                      {
+                        id: "custom",
+                        label: "Custom Color",
+                        hint: settings.logoCustomBg ?? "#0A0A0C",
+                      },
+                    ] as { id: LogoBgStyle; label: string; hint: string }[]
+                  ).map((opt) => {
+                    const active = (settings.logoBgStyle ?? "obsidian") === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() =>
+                          setSettings((prev) => ({
+                            ...prev,
+                            logoBgStyle: opt.id,
+                          }))
+                        }
+                        className={`rounded-xl border px-3 py-2.5 text-left transition-all ${
+                          active
+                            ? "border-[#D4AF37] bg-white ring-2 ring-[#D4AF37]/30 shadow-xs"
+                            : "border-slate-200 bg-white/70 hover:border-[#D4AF37]/50"
+                        }`}
+                      >
+                        <p className="text-xs font-semibold text-[#0A0A0C]">
+                          {opt.label}
+                        </p>
+                        <p className="mt-0.5 text-[10px] text-slate-500">
+                          {opt.hint}
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {(settings.logoBgStyle ?? "obsidian") === "custom" ? (
+                  <label className="inline-flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2">
+                    <span className="text-xs font-semibold text-slate-700">
+                      Pick Custom Logo Background
+                    </span>
+                    <input
+                      type="color"
+                      value={settings.logoCustomBg ?? "#0A0A0C"}
+                      onChange={(e) =>
+                        setSettings((prev) => ({
+                          ...prev,
+                          logoCustomBg: e.target.value,
+                        }))
+                      }
+                      className="h-8 w-10 cursor-pointer rounded border border-slate-200 p-0.5"
+                    />
+                    <span className="font-mono text-xs text-slate-500">
+                      {settings.logoCustomBg ?? "#0A0A0C"}
+                    </span>
+                  </label>
+                ) : null}
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
 
                 <label className="block">
                   <span className="text-xs font-semibold text-slate-700">
